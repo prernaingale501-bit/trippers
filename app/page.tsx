@@ -326,7 +326,7 @@ export default function Home() {
                 {mediaKey === 'mumbai-waterfront' && (
                   <source
                     media="(max-width: 700px)"
-                    srcSet="/media/mumbai-mobile.webp"
+                    srcSet="/trippers/media/mumbai-mobile.webp"
                   />
                 )}
                 <img
@@ -343,7 +343,7 @@ export default function Home() {
                 ['Mumbai', 'Maldives'].includes(forms.Hotels.destination))) && (
               <SceneVideo
                 key={active}
-                source={`/media/${active.toLowerCase()}.mp4`}
+                source={`/trippers/media/${active.toLowerCase()}.mp4`}
                 reverse={active === 'Flights'}
               />
             )}

@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "predeploy": "npm run build",
+    "predeploy": "npm run build && touch out/.nojekyll",
     "deploy": "gh-pages -d out --dotfiles"
   },
   "dependencies": {

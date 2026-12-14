@@ -61,7 +61,7 @@ export default function Earth({
     }
     Promise.all([
       import('globe.gl'),
-      fetch('/media/countries.geojson', { signal: abort.signal }).then((r) =>
+      fetch('/trippers/media/countries.geojson', { signal: abort.signal }).then((r) =>
         r.json(),
       ),
     ])
@@ -77,7 +77,7 @@ export default function Earth({
         );
         instance
           .backgroundColor('rgba(0,0,0,0)')
-          .globeImageUrl('/media/earth.jpg')
+          .globeImageUrl('/trippers/media/earth.jpg')
           .atmosphereColor('#91c4ff')
           .atmosphereAltitude(0.15)
           .polygonsData(features.current)

@@ -389,7 +389,7 @@ export const moods = [
   ['Adventure holidays', 'thailand', 'Thailand'],
 ];
 export function media(image: string) {
-  return `/media/${image}.${image === 'earth' ? 'jpg' : 'webp'}`;
+  return `/trippers/media/${image}.${image === 'earth' ? 'jpg' : 'webp'}`;
 }
 export function localDate(date = new Date()) {
   return new Date(date.getTime() - date.getTimezoneOffset() * 60_000)

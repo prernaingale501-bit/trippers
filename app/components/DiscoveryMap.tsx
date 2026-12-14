@@ -13,7 +13,7 @@ export function DiscoveryMap({
   const [zoom, setZoom] = useState(1);
   useEffect(() => {
     const abort = new AbortController();
-    fetch('/media/countries.geojson', { signal: abort.signal })
+    fetch('/trippers/media/countries.geojson', { signal: abort.signal })
       .then((r) => r.json())
       .then((data) => {
         type Ring = [number, number][];

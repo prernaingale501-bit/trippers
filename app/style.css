@@ -1,18 +1,18 @@
 @font-face {
   font-family: DM Sans;
-  src: url('/media/sans.woff2') format('woff2');
+  src: url('/trippers/media/sans.woff2') format('woff2');
   font-weight: 400 700;
   font-display: swap;
 }
 @font-face {
   font-family: Playfair;
-  src: url('/media/serif.woff2') format('woff2');
+  src: url('/trippers/media/serif.woff2') format('woff2');
   font-weight: 400 700;
   font-display: swap;
 }
 @font-face {
   font-family: Playfair;
-  src: url('/media/italic.woff2') format('woff2');
+  src: url('/trippers/media/italic.woff2') format('woff2');
   font-style: italic;
   font-weight: 400 700;
   font-display: swap;
@@ -459,7 +459,7 @@ h3 {
   height: auto;
   inset: 10% 10% auto auto;
   border-radius: 50%;
-  background: url('/media/earth.jpg') 47% center/auto 100%;
+  background: url('/trippers/media/earth.jpg') 47% center/auto 100%;
   box-shadow:
     inset -48px -25px 75px #03101d,
     0 0 35px #6ab9f66e;
