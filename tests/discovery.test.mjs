@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { chromium } from 'playwright';
 import { startPreview } from './preview.mjs';
 
-test('weather, scenes, budget, seasonal discovery, rooms and itinerary are connected', async () => {
+test('weather, scenes, seasonal discovery, rooms and itinerary are connected', async () => {
   const preview = await startPreview();
   const browser = await chromium.launch({
     args: ['--enable-unsafe-swiftshader'],
@@ -47,12 +47,7 @@ test('weather, scenes, budget, seasonal discovery, rooms and itinerary are conne
     );
     assert.equal(clip.ok(), true);
     await page.getByLabel('Scene lighting').selectOption('day');
-    await page.locator('#budget input[type=range]').focus();
-    await page.keyboard.press('Home');
-    await page.getByText('0 destinations within budget').waitFor();
-    await page.getByRole('button', { name: 'Show on globe' }).click();
-    await page.locator('.budget-globe .earth-shell').waitFor();
-    await page.getByRole('button', { name: 'Close budget globe' }).click();
+    assert.equal(await page.locator('#budget, a[href="#budget"]').count(), 0);
     await page.locator('#seasons select').selectOption('0');
     await page
       .getByRole('heading', { name: 'Winter in the Swiss Alps' })

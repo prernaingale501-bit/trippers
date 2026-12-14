@@ -1765,56 +1765,12 @@ h3 {
   color: #08717c;
   font-weight: 700;
 }
-.budget-explorer {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: clamp(20px, 5vw, 65px);
-}
-.budget-controls .dialog-field {
-  margin-block: 14px;
-}
-.budget-controls input[type='range'] {
-  width: 100%;
-  accent-color: #087e8b;
-}
-.budget-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  max-height: 280px;
-  overflow: auto;
-}
-.budget-list li {
-  display: grid;
-  grid-template-columns: 1fr auto auto;
-  gap: 12px;
-  align-items: center;
-  padding: 8px 0;
-  border-bottom: 1px solid #dce4e6;
-}
-.budget-list label {
-  display: flex;
-  gap: 5px;
-  align-items: center;
-}
-.budget-explorer .chips button[aria-pressed='true'] {
-  background: #0b1728;
-  color: white;
-}
-.budget-comparison {
-  margin-top: 20px;
-}
 .editable-plan textarea {
   display: block;
   width: 100%;
 }
 .result-row p {
   white-space: pre-line;
-}
-@media (max-width: 700px) {
-  .budget-explorer {
-    grid-template-columns: 1fr;
-  }
 }
 
 .panorama-demo {
@@ -1892,9 +1848,6 @@ h3 {
   grid-template-columns: 1fr 1fr;
   gap: 0 12px;
 }
-.budget-controls .chips {
-  margin: 12px 0;
-}
 .sample-rooms {
   margin: 10px 0;
 }
@@ -1908,23 +1861,4 @@ h3 {
 }
 .planner .budget-fields label {
   color: inherit;
-}
-
-.budget-globe {
-  position: relative;
-  height: 325px;
-  margin-block: 10px;
-  overflow: hidden;
-  border-radius: 14px;
-  background: #0b1728;
-}
-.budget-globe .earth-shell {
-  inset: 0;
-  width: 100%;
-}
-.budget-globe .earth-fallback {
-  height: 76%;
-  width: auto;
-  inset: 12% auto auto 50%;
-  translate: -50%;
 }

@@ -5,7 +5,7 @@ import {
   requestItinerary,
   type Itinerary,
 } from '../../lib/itinerary';
-import { BudgetExplorer, SeasonalExplorer } from './TripDiscovery';
+import { SeasonalExplorer } from './TripDiscovery';
 import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
@@ -281,17 +281,10 @@ export function HomeSections({
   return (
     <>
       <nav className="wrap discovery-links" aria-label="Travel discovery">
-        <a href="#budget">Explore by budget</a>
         <a href="#moods">Travel by mood</a>
         <a href="#seasons">Seasonal escapes</a>
         <a href="#planner">Plan a trip</a>
       </nav>
-      <BudgetExplorer
-        price={price}
-        open={destination}
-        origin={city.name}
-        preferences={preferences}
-      />
       <section id="destinations" className="wrap editorial trending">
         <SectionHeading
           label="FIND YOUR NEXT ESCAPE"

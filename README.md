@@ -23,14 +23,14 @@ ln -s "$PWD/out" /tmp/tripverse-preview/trippers
 python3 -m http.server 4173 --directory /tmp/tripverse-preview
 ```
 
-Open <http://localhost:4173/trippers/>. Run `npm run deploy` to publish to the configured repository’s GitHub Pages branch when authorized.
+Open <http://localhost:4173/trippers/>. To publish, rebuild the export with `npm run predeploy`, then commit the source changes and refreshed `out/` files to `main`. The GitHub Pages workflow publishes the committed export after each push to `main`. You can also rerun it from the Actions tab.
 
 ## How the prototype works
 
 - Seven booking services retain their form state and return clearly labeled sample results. The homepage updates nearby getaways and routes when the departure city changes.
 - Scene lighting follows the selected city’s time zone, with manual previews. Mumbai uses distinct daylight and Marine Drive night photography. Other lighting treatments and weather shading are illustrative. Current conditions and source time appear separately.
 - The Holidays globe loads on demand and uses satellite imagery and Natural Earth boundaries. Country entry remains available through the booking form. The separate discovery map loads near the viewport.
-- The budget explorer uses illustrative transport and lodging costs. Seasonal cards describe typical conditions and pass example dates to Holidays. The Swiss winter preview uses an actual photo from Wengen.
+- Seasonal cards describe typical conditions and pass example dates to Holidays. The Swiss winter preview uses an actual photo from Wengen.
 - The planner generates editable local demonstration itineraries by default. Users can save their edits to My Trips and pass supported destinations to the Holidays form. The 360° tour in the sample stay details uses a clearly identified museum panorama.
 - Sample search results, saved plans, the demo profile, preferences and the newsletter demo are stored on the device. The interface is in English and currency conversion uses illustrative rates.
 - Active desktop video scenes pause offscreen and when the tab is hidden. Reduced-motion and small-screen users receive photography. See the [asset manifest](public/asset-manifest.md) for credits and remaining media gaps.
@@ -48,7 +48,7 @@ To connect a concierge, set `NEXT_PUBLIC_ITINERARY_ENDPOINT` to a separately hos
 Run `npm run typecheck` and `npm run predeploy`. In a browser, check:
 
 - Mobile menu, city search, manual night preview, and weather success/offline states.
-- Budget filtering, traveller counts, comparisons and seasonal dates.
+- Traveller counts, room comparisons and seasonal dates.
 - Edit and save a generated itinerary, then transfer it to Holidays and run a sample search.
 - Open a stay and launch its panorama. Verify the flat image fallback with WebGL unavailable.
 - Switch services and check that customized fields persist. Review the same flows in the GitHub Pages preview to catch base-path regressions.
