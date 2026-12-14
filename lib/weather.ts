@@ -90,7 +90,7 @@ export function localZone(code: string) {
   return cityZones[code] ?? 'Asia/Kolkata';
 }
 
-export function lightAt(now: number, timeZone: string, weather?: Weather) {
+export function lightAt(now: number, timeZone?: string, weather?: Weather) {
   if (weather && Math.abs(now - weather.sunrise) < 86_400_000) {
     if (
       now >= weather.sunrise - 30 * 60_000 &&

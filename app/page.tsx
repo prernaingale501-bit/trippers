@@ -21,9 +21,7 @@ import {
 import { BookingPanel, initialBooking } from './components/BookingPanel';
 import {
   DestinationIntelligence,
-  EnvironmentControl,
   useEnvironment,
-  type EnvironmentMode,
 } from './components/Environment';
 import SceneVideo from './components/SceneVideo';
 import { HomeSections, type Detail } from './components/HomeSections';
@@ -62,10 +60,61 @@ const getStored = <T,>(key: string, fallback: T): T => {
     return fallback;
   }
 };
+function findRouteCity(value: string) {
+  const name = value.trim().toLowerCase();
+  return cities.find(
+    (candidate) =>
+      name === candidate.name.toLowerCase() ||
+      name === candidate.code.toLowerCase() ||
+      name === `${candidate.name} (${candidate.code})`.toLowerCase(),
+  );
+}
+
+function routePhoto(city: (typeof cities)[number], night = false) {
+  if (city.code === 'BOM' && night) return 'mumbai-night';
+  return city.code === 'DEL' ? 'delhi-hero' : city.image;
+}
+
+function useLoadedRouteImage(
+  requestedCity: ReturnType<typeof findRouteCity>,
+  initialCity: (typeof cities)[number],
+  night = false,
+  responsiveMumbai = false,
+) {
+  const [loaded, setLoaded] = useState({
+    city: initialCity,
+    image: routePhoto(initialCity),
+  });
+  const image = requestedCity && routePhoto(requestedCity, night);
+
+  useEffect(() => {
+    if (!requestedCity || !image || image === loaded.image) return;
+
+    const next = new Image();
+    const useMobileImage =
+      responsiveMumbai &&
+      image === 'mumbai-waterfront' &&
+      window.matchMedia('(max-width: 700px)').matches;
+    let current = true;
+    next.src = media(useMobileImage ? 'mumbai-mobile' : image);
+    void next.decode().then(
+      () => {
+        if (current) setLoaded({ city: requestedCity, image });
+      },
+      () => {
+        // Keep the current image if the replacement can't be loaded.
+      },
+    );
+    return () => {
+      current = false;
+    };
+  }, [requestedCity, image, loaded.image, responsiveMumbai]);
+
+  return loaded;
+}
+
 export default function Home() {
   const [active, setActive] = useState<Category>('Home');
-  const [environmentMode, setEnvironmentMode] =
-    useState<EnvironmentMode>('live');
   const [today, setToday] = useState('');
   const [service, setService] = useState<Service>('Flights');
   const [city, setCity] = useState(cities[0]);
@@ -106,18 +155,29 @@ export default function Home() {
     Switzerland: 'switzerland',
   };
   const hotelPoster = hotelPosters[forms.Hotels.destination] || 'resort';
-  const environment = useEnvironment(city, environmentMode);
-  const mumbaiNight = city.code === 'BOM' && environment.lighting === 'night';
+  const environment = useEnvironment(city);
+  const fromCity = findRouteCity(forms.Flights.from);
+  const toCity = findRouteCity(forms.Flights.to);
+  const night = environment.lighting === 'night';
+  const fromSkyline = useLoadedRouteImage(
+    active === 'Home' ? fromCity : undefined,
+    cities[0],
+    night,
+    true,
+  );
+  const toSkyline = useLoadedRouteImage(
+    active === 'Home' ? toCity : undefined,
+    cities[1],
+    night,
+  );
   const weatherCode = environment.weather?.code;
   const weatherShade =
-    environmentMode === 'live' && weatherCode !== undefined && weatherCode >= 3
+    weatherCode !== undefined && weatherCode >= 3
       ? 'weather-muted'
       : '';
   const background =
     active === 'Home'
-      ? mumbaiNight
-        ? 'mumbai-night'
-        : city.image
+      ? null
       : active === 'Hotels'
         ? hotelPoster
         : scenes[active].image;
@@ -156,7 +216,7 @@ export default function Home() {
     if (!dialog && modal.current?.open) modal.current.close();
   }, [dialog]);
   useEffect(() => {
-    if (background === mediaKey) return;
+    if (!background || background === mediaKey) return;
     const next = new Image();
     let current = true;
     next.onload = () => {
@@ -209,17 +269,14 @@ export default function Home() {
         (next, s) => {
           const from = s === 'Flights' ? `${c.name} (${c.code})` : c.name;
           const old = prev[s];
+          const changeOrigin = s === 'Flights' || old.from === city.name;
+          const sameDestination =
+            s === 'Flights' ? findRouteCity(old.to) === c : from === old.to;
           next[s] = {
             ...old,
-            from:
-              old.from ===
-              (s === 'Flights' ? `${city.name} (${city.code})` : city.name)
-                ? from
-                : old.from,
+            from: changeOrigin ? from : old.from,
             to:
-              from === old.to &&
-              old.from ===
-                (s === 'Flights' ? `${city.name} (${city.code})` : city.name)
+              changeOrigin && sameDestination
                 ? s === 'Flights'
                   ? airports.find((airport) => airport !== from)!
                   : cities.find((candidate) => candidate.name !== from)!.name
@@ -312,8 +369,7 @@ export default function Home() {
       ? forms.Hotels.destination === 'Mumbai'
         ? 'Featured resort scenery'
         : `Stays in ${forms.Hotels.destination || city.name}`
-      : scene?.caption ||
-        (mediaKey === 'mumbai-night' ? 'Marine Drive' : city.landmark);
+      : scene?.caption;
   return (
     <>
       <a className="skip" href="#booking">
@@ -405,42 +461,64 @@ export default function Home() {
                 : 'hero-media'
             }
           >
-            {previousMedia && (
-              <img className="old-photo" src={media(previousMedia)} alt="" />
-            )}
-            {mediaKey !== 'earth' && (
-              <picture key={mediaKey}>
-                {mediaKey === 'mumbai-waterfront' && (
-                  <source
-                    media="(max-width: 700px)"
-                    srcSet={media('mumbai-mobile')}
+            {active === 'Home' ? (
+              <div className="route-skyline">
+                <div className="route-skyline-panel">
+                  <picture>
+                    {fromSkyline.image === 'mumbai-waterfront' && (
+                      <source
+                        media="(max-width: 700px)"
+                        srcSet={media('mumbai-mobile')}
+                      />
+                    )}
+                    <img
+                      className="hero-photo"
+                      src={media(fromSkyline.image)}
+                      alt={fromSkyline.image === 'mumbai-night' ? 'Marine Drive' : fromSkyline.city.landmark}
+                      fetchPriority="high"
+                    />
+                  </picture>
+                </div>
+                <div className="route-skyline-panel route-skyline-arrival">
+                  <img
+                    className="hero-photo"
+                    src={media(toSkyline.image)}
+                    alt={toSkyline.image === 'mumbai-night' ? 'Marine Drive' : toSkyline.city.landmark}
+                  />
+                </div>
+              </div>
+            ) : (
+              <>
+                {previousMedia && (
+                  <img className="old-photo" src={media(previousMedia)} alt="" />
+                )}
+                {mediaKey !== 'earth' && (
+                  <picture key={mediaKey}>
+                    {mediaKey === 'mumbai-waterfront' && (
+                      <source
+                        media="(max-width: 700px)"
+                        srcSet={media('mumbai-mobile')}
+                      />
+                    )}
+                    <img
+                      className="hero-photo"
+                      src={media(mediaKey)}
+                      alt=""
+                      fetchPriority="high"
+                    />
+                  </picture>
+                )}
+                {(active === 'Flights' ||
+                  active === 'Trains' ||
+                  (active === 'Hotels' &&
+                    forms.Hotels.destination === 'Maldives')) && (
+                  <SceneVideo
+                    key={active}
+                    source={mediaFile(`${active.toLowerCase()}.mp4`)}
+                    reverse={active === 'Flights'}
                   />
                 )}
-                <img
-                  className="hero-photo"
-                  src={media(mediaKey)}
-                  alt=""
-                  fetchPriority="high"
-                />
-              </picture>
-            )}
-            {active === 'Home' &&
-              mumbaiNight &&
-              mediaKey === 'mumbai-night' && (
-                <SceneVideo
-                  key="mumbai-night"
-                  source={mediaFile('mumbai-night.mp4')}
-                />
-              )}
-            {(active === 'Flights' ||
-              active === 'Trains' ||
-              (active === 'Hotels' &&
-                forms.Hotels.destination === 'Maldives')) && (
-              <SceneVideo
-                key={active}
-                source={mediaFile(`${active.toLowerCase()}.mp4`)}
-                reverse={active === 'Flights'}
-              />
+              </>
             )}
             <div className="hero-shade" />
           </div>
@@ -498,7 +576,7 @@ export default function Home() {
               </h1>
               <p>
                 {scene?.description ||
-                  `From ${city.name} to anywhere in the world. Discover your next extraordinary journey.`}
+                  `From ${fromCity?.name ?? city.name} to anywhere in the world. Discover your next extraordinary journey.`}
               </p>
               <button
                 className="city-button"
@@ -549,28 +627,27 @@ export default function Home() {
                 <ArrowUpRight size={16} />
               </button>
             )}
-            {active === 'Home' && (
-              <EnvironmentControl
-                mode={environmentMode}
-                setMode={setEnvironmentMode}
-              />
-            )}
-            <div className="hero-location">
-              <span>
-                <MapPin size={16} />
-              </span>
-              <div>
-                <strong>{caption}</strong>
-                <small>
-                  {scene
-                    ? 'TRIPVERSE'
-                    : `${city.name.toUpperCase()}, ${city.country.toUpperCase()}`}
-                </small>
+            {active === 'Home' ? (
+              <div className="route-skyline-labels">
+                <span>
+                  From {fromSkyline.city.name}
+                  {fromSkyline.city === city && environment.time && (
+                    <small>{environment.time} local · Illustrative scene</small>
+                  )}
+                </span>
+                <span>To {toSkyline.city.name}</span>
               </div>
-              {active === 'Home' && environment.time && (
-                <small>{environment.time} local · Illustrative scene</small>
-              )}
-            </div>
+            ) : (
+              <div className="hero-location">
+                <span>
+                  <MapPin size={16} />
+                </span>
+                <div>
+                  <strong>{caption}</strong>
+                  <small>TRIPVERSE</small>
+                </div>
+              </div>
+            )}
           </div>
         </section>
         <div className="wrap booking-wrap">

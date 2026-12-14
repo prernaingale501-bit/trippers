@@ -54,6 +54,13 @@ export type Detail = {
   service?: Service;
   fields?: Booking;
 };
+const weekendImages: Partial<Record<string, string>> = {
+  Lonavala: 'lonavala',
+  Alibaug: 'alibaug',
+  Mahabaleshwar: 'mahabaleshwar',
+  Nashik: 'nashik',
+  Matheran: 'matheran',
+};
 type Props = {
   city: (typeof cities)[number];
   price: (amount: number) => string;
@@ -524,25 +531,34 @@ export function HomeSections({
           title={`Weekend getaways near ${city.name}`}
         />
         <div className="weekend-grid">
-          {city.nearby.map((name) => (
-            <button
-              key={name}
-              onClick={() =>
-                open({
-                  title: name,
-                  tag: `NEAR ${city.name.toUpperCase()}`,
-                  copy: `Plan a short getaway from ${city.name} with time to explore ${name} at your own pace.`,
-                  image: cities.find((c) => c.name === name)?.image,
-                  service: 'Hotels',
-                  fields: { destination: name },
-                })
-              }
-            >
-              <MapPin size={19} />
-              {name}
-              <ArrowUpRight size={18} />
-            </button>
-          ))}
+          {city.nearby.map((name) => {
+            const cityImage = cities.find((c) => c.name === name)?.image;
+            const image =
+              city.name === 'Mumbai' ? weekendImages[name] ?? cityImage : undefined;
+
+            return (
+              <button
+                key={name}
+                onClick={() =>
+                  open({
+                    title: name,
+                    tag: `NEAR ${city.name.toUpperCase()}`,
+                    copy: `Plan a short getaway from ${city.name} with time to explore ${name} at your own pace.`,
+                    image: image ?? cityImage,
+                    service: 'Hotels',
+                    fields: { destination: name },
+                  })
+                }
+              >
+                {image && <img src={media(image)} alt="" loading="lazy" />}
+                <span className="weekend-card-label">
+                  {!image && <MapPin size={19} />}
+                  <span>{name}</span>
+                  <ArrowUpRight size={18} />
+                </span>
+              </button>
+            );
+          })}
         </div>
       </section>
       <section className="band" id="map" ref={mapRef}>

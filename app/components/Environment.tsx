@@ -12,16 +12,7 @@ import {
 } from '../../lib/weather';
 
 type City = (typeof cities)[number];
-const modes = {
-  live: 'Local time',
-  morning: 'Morning',
-  day: 'Day',
-  sunset: 'Sunset',
-  night: 'Night',
-};
-export type EnvironmentMode = keyof typeof modes;
-
-export function useEnvironment(city: City, mode: EnvironmentMode) {
+export function useEnvironment(city: City) {
   const [now, setNow] = useState<number>();
   const [report, setReport] = useState<{ code: string; weather?: Weather }>();
   const timeZone = localZone(city.code);
@@ -30,7 +21,11 @@ export function useEnvironment(city: City, mode: EnvironmentMode) {
     const tick = () => setNow(Date.now());
     tick();
     const timer = window.setInterval(tick, 30_000);
-    return () => clearInterval(timer);
+    document.addEventListener('visibilitychange', tick);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', tick);
+    };
   }, []);
 
   useEffect(() => {
@@ -61,8 +56,7 @@ export function useEnvironment(city: City, mode: EnvironmentMode) {
   }, [code, lat, lng, timeZone]);
 
   const weather = report?.code === code ? report.weather : undefined;
-  const lighting =
-    mode === 'live' ? (now ? lightAt(now, timeZone, weather) : 'day') : mode;
+  const lighting = now === undefined ? 'day' : lightAt(now);
   const formatter = new Intl.DateTimeFormat('en-IN', {
     hour: 'numeric',
     minute: '2-digit',
@@ -78,30 +72,6 @@ export function useEnvironment(city: City, mode: EnvironmentMode) {
       : undefined,
     loading: weatherEnabled && report?.code !== code,
   };
-}
-
-export function EnvironmentControl({
-  mode,
-  setMode,
-}: {
-  mode: EnvironmentMode;
-  setMode: (mode: EnvironmentMode) => void;
-}) {
-  return (
-    <label className="environment-control">
-      <span>Scene lighting</span>
-      <select
-        value={mode}
-        onChange={(event) => setMode(event.target.value as EnvironmentMode)}
-      >
-        {Object.entries(modes).map(([value, label]) => (
-          <option key={value} value={value}>
-            {value === 'live' ? label : `${label} preview`}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
 }
 
 export function DestinationIntelligence({

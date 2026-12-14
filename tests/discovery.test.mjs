@@ -12,6 +12,7 @@ test('weather, scenes, seasonal discovery, rooms and itinerary are connected', a
     const page = await browser.newPage({
       viewport: { width: 820, height: 900 },
       reducedMotion: 'reduce',
+      timezoneId: 'Asia/Kolkata',
     });
     const stamp = Math.trunc(Date.now() / 1000);
     await page.route('https://api.open-meteo.com/**', (route) =>
@@ -30,7 +31,7 @@ test('weather, scenes, seasonal discovery, rooms and itinerary are connected', a
         headers: { 'Access-Control-Allow-Origin': '*' },
       }),
     );
-    await page.clock.setFixedTime(new Date('2027-02-12T10:00:00'));
+    await page.clock.install({ time: new Date('2027-02-12T22:00:00+05:30') });
     await page.goto(preview.url);
     await page.waitForFunction(() => document.querySelector('input[aria-label="Departure"]')?.value === '2027-02-19');
     await page.locator('header').getByRole('button', { name: 'Currency and language' }).click();
@@ -40,13 +41,16 @@ test('weather, scenes, seasonal discovery, rooms and itinerary are connected', a
     await page.getByText('27°C · Overcast', { exact: true }).waitFor();
     await page.getByText('Sunrise, sunset and forecast').click();
     await page.getByText(/22–29°C/).waitFor();
-    await page.getByLabel('Scene lighting').selectOption('night');
-    await page.locator('img.hero-photo[src$="mumbai-night.webp"]').waitFor();
-    const clip = await page.request.get(
-      new URL('media/mumbai-night.mp4', preview.url).href,
+    assert.equal(await page.getByLabel('Scene lighting').count(), 0);
+    await page.locator('.scene-home img.hero-photo[src$="mumbai-night.webp"]').waitFor();
+    assert.match(
+      await page.locator('.route-skyline-arrival img').evaluate((img) => getComputedStyle(img).filter),
+      /brightness/,
     );
-    assert.equal(clip.ok(), true);
-    await page.getByLabel('Scene lighting').selectOption('day');
+    assert.equal(await page.locator('.scene-home video').count(), 0);
+    await page.clock.setSystemTime(new Date('2027-02-12T10:00:00+05:30'));
+    await page.clock.runFor(30_000);
+    await page.locator('.scene-home img.hero-photo[src$="mumbai-waterfront.webp"]').waitFor();
     assert.equal(await page.locator('#budget, a[href="#budget"]').count(), 0);
     await page.locator('#seasons select').selectOption('0');
     await page

@@ -25,7 +25,9 @@ All photographs, clips, fonts, and map data are served locally. Wikimedia photos
 | agra.webp | [Yann, edited by Jim Carter / Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Taj_Mahal_%28Edited%29.jpeg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 | bengaluru.webp | [iMahesh / Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Vidhana_Soudha_%28Bengaluru%29_-_Panoramic_view.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | delhi.webp | [AKS.9955 / Wikimedia Commons](https://commons.wikimedia.org/wiki/File:India_Gate_front.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| delhi-hero.webp | AI-generated wide view of India Gate created with OpenAI image generation | — |
 | goa.webp | [iMahesh / Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Palolem_Beach%2C_South_Goa.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| lonavala.webp, alibaug.webp, mahabaleshwar.webp, nashik.webp, matheran.webp | AI-generated destination illustrations created with OpenAI image generation | — |
 | hyderabad.webp | [DidierTais / Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Charminar_Hyderabad_1.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 | jaipur.webp | [Chainwit. / Wikimedia Commons](https://commons.wikimedia.org/wiki/File:East_facade_Hawa_Mahal_Jaipur_from_ground_level_%28July_2022%29_-_img_01.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | kolkata.webp | [Apoorva Karlekar / Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Howrah_bridge_at_night.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |

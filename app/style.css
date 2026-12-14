@@ -264,6 +264,49 @@ h3 {
 .hero-photo {
   animation: fade 0.85s ease both;
 }
+.route-skyline {
+  position: absolute;
+  inset: 0;
+  background: #163547;
+}
+.route-skyline-panel {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 70%;
+  overflow: hidden;
+}
+.route-skyline-arrival {
+  inset: 0 0 0 auto;
+  mask-image: linear-gradient(
+    to right,
+    transparent 7%,
+    #0003 20%,
+    #000b 38%,
+    #000 55%
+  );
+}
+.scene-home .hero-shade {
+  background:
+    linear-gradient(90deg, #091923d6, #10232d8c 32%, #10232d30 76%),
+    linear-gradient(180deg, #102b3f75, #17384d24 46%, #091923ac);
+}
+.route-skyline-labels {
+  position: absolute;
+  inset: auto 0 97px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  text-shadow: 0 1px 9px #091923;
+}
+.route-skyline-labels > span:last-child {
+  text-align: right;
+}
+.route-skyline-labels small {
+  display: block;
+  font-weight: 400;
+}
 .scene-flights .hero-photo {
   object-position: center 42%;
   animation: aviation 4.5s ease-out both;
@@ -901,10 +944,12 @@ h3 {
   align-items: center;
   gap: 11px;
   text-align: left;
-  padding: 16px;
   border: 1px solid var(--line);
   background: var(--white);
   border-radius: 9px;
+}
+.route-card {
+  padding: 16px;
 }
 .route-card:hover,
 .weekend-grid button:hover {
@@ -942,8 +987,30 @@ h3 {
 }
 .weekend-grid button {
   font-weight: 700;
+  min-width: 0;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  overflow: hidden;
 }
-.weekend-grid button svg:last-child {
+.weekend-grid img {
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+.weekend-card-label {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 11px;
+  padding: 16px;
+}
+.weekend-card-label > span {
+  overflow-wrap: anywhere;
+}
+.weekend-card-label svg {
+  flex-shrink: 0;
+}
+.weekend-card-label svg:last-child {
   margin-left: auto;
 }
 .map-widget,
@@ -1446,6 +1513,10 @@ h3 {
   .hero-location {
     bottom: 82px;
   }
+  .route-skyline-labels {
+    bottom: 82px;
+    font-size: 12px;
+  }
   .hero-location strong {
     font-size: 11px;
   }
@@ -1456,10 +1527,18 @@ h3 {
   .old-photo {
     object-position: 51% 54%;
   }
+  .route-skyline .hero-photo[src$='delhi-hero.webp'] {
+    object-position: 77% center;
+  }
   .hero-shade {
     background:
       linear-gradient(90deg, #091923e0, #1429324a),
       linear-gradient(180deg, #10232d33, transparent 35%, #09192370);
+  }
+  .scene-home .hero-shade {
+    background:
+      linear-gradient(90deg, #091923bb, #10232d55),
+      linear-gradient(180deg, #102b3f75, #17384d24 46%, #091923ac);
   }
   .earth-shell {
     width: 75%;
@@ -1641,6 +1720,12 @@ h3 {
   .hero h1 {
     font-size: clamp(62px, 6.5vw, 99px);
   }
+  .scene-home .hero-copy {
+    padding-top: clamp(132px, 17vh, 185px);
+  }
+  .scene-home h1 {
+    font-size: clamp(52px, 5.5vw, 88px);
+  }
   .trending {
     padding-top: 53px;
   }
@@ -1693,39 +1778,20 @@ h3 {
 .hero-media .hero-photo {
   transition: filter 450ms ease;
 }
-.light-morning .hero-photo {
-  filter: brightness(0.95) saturate(0.94) sepia(0.1);
+.route-skyline .hero-photo {
+  filter: saturate(0.86) contrast(0.96) var(--skyline-light, brightness(1));
 }
-.light-sunset .hero-photo {
-  filter: brightness(0.84) sepia(0.24) saturate(1.2);
+.light-morning .route-skyline {
+  --skyline-light: brightness(0.95) sepia(0.1);
 }
-.light-night .hero-photo {
-  filter: brightness(0.64) saturate(0.8);
+.light-sunset .route-skyline {
+  --skyline-light: brightness(0.84) sepia(0.24) saturate(1.2);
 }
-.light-night picture:has(img[src$='mumbai-night.webp']) .hero-photo {
-  filter: none;
+.light-night .route-skyline .hero-photo:not([src$='mumbai-night.webp']) {
+  --skyline-light: brightness(0.64) saturate(0.8);
 }
-.weather-muted .hero-photo {
-  opacity: 0.86;
-}
-.environment-control {
-  position: absolute;
-  right: 0;
-  bottom: 178px;
-  display: grid;
-  gap: 3px;
-  padding: 8px 10px;
-  background: #0b1728dc;
-  border: 1px solid #ffffff4d;
-  border-radius: 10px;
-  font-size: 0.75rem;
-}
-.environment-control select {
-  color: #fff;
-  background: #0b1728;
-  font: inherit;
-  padding: 4px;
-  border: 0;
+.weather-muted .route-skyline {
+  opacity: 0.92;
 }
 .hero-location {
   flex-wrap: wrap;
@@ -1745,11 +1811,6 @@ h3 {
 }
 .intelligence-grid p {
   margin: 4px 0 0;
-}
-@media (max-width: 700px) {
-  .environment-control {
-    bottom: 130px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-media .hero-photo {
