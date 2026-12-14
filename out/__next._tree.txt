@@ -1,4 +1,4 @@
-:HL["/trippers/_next/static/chunks/00yg0kvokidla.css","style"]
+:HL["/trippers/_next/static/chunks/36vjy582tka_h.css","style"]
 :HC["/",""]
 1:[["children",{"s":"__PAGE__","h":160}]]
-0:{"b":"TseHQDXsizFL4zPs16ewf","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"Wy-Ai-Ss8207or6N9PU5Y","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

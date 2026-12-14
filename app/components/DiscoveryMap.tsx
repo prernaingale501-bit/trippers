@@ -1,14 +1,11 @@
 'use client';
-import { mediaFile } from '../../lib/travel';
+import Link from 'next/link';
+import { destinationGuidePath, mediaFile } from '../../lib/travel';
 import { useEffect, useState } from 'react';
 import { MapPin, Minus, Plus } from 'lucide-react';
 import { destinations } from '../../lib/travel';
 
-export function DiscoveryMap({
-  onOpen,
-}: {
-  onOpen: (d: (typeof destinations)[number]) => void;
-}) {
+export function DiscoveryMap() {
   const [paths, setPaths] = useState<string[]>([]);
   const [filter, setFilter] = useState('All');
   const [zoom, setZoom] = useState(1);
@@ -104,28 +101,27 @@ export function DiscoveryMap({
             ))}
           </svg>
           {visible.map((d) => (
-            <button
-              type="button"
+            <Link
               className="map-pin"
               key={d.name}
               title={d.name}
               aria-label={d.name}
-              onClick={() => onOpen(d)}
+              href={destinationGuidePath(d.name)}
               style={{
                 left: `${(d.lng + 180) / 3.6}%`,
                 top: `${(83 - d.lat) / 1.42}%`,
               }}
             >
               <MapPin size={18} fill="currentColor" />
-            </button>
+            </Link>
           ))}
         </div>
       </div>
       <div className="map-links">
         {visible.map((d) => (
-          <button key={d.name} onClick={() => onOpen(d)}>
+          <Link key={d.name} href={destinationGuidePath(d.name)}>
             {d.name}
-          </button>
+          </Link>
         ))}
       </div>
     </div>

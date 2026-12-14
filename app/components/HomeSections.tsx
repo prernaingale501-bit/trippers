@@ -7,6 +7,7 @@ import {
 } from '../../lib/itinerary';
 import { SeasonalExplorer } from './TripDiscovery';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   ArrowLeft,
@@ -29,6 +30,7 @@ import {
   dateIn,
   cities,
   destinations,
+  destinationGuidePath,
   media,
   publicFile,
   moods,
@@ -157,17 +159,17 @@ function PhotoCard({
   tag,
   sub,
   description,
-  onClick,
+  href,
 }: {
   image: string;
   title: string;
   tag: string;
   sub?: string;
   description?: string;
-  onClick: () => void;
+  href: string;
 }) {
   return (
-    <button className="photo-card" onClick={onClick}>
+    <Link className="photo-card" href={href}>
       <img src={media(image)} alt="" loading="lazy" />
       <div className="card-shade" />
       <span className="photo-tag">{tag}</span>
@@ -181,7 +183,7 @@ function PhotoCard({
       <span className="photo-arrow">
         <ArrowUpRight size={20} />
       </span>
-    </button>
+    </Link>
   );
 }
 function Rail({ children, label }: { children: ReactNode; label: string }) {
@@ -272,16 +274,6 @@ export function HomeSections({
     observer.observe(target);
     return () => observer.disconnect();
   }, []);
-  const destination = (d: (typeof destinations)[number]) =>
-    open({
-      title: d.name,
-      tag: d.tag,
-      copy: d.description,
-      image: d.image,
-      price: d.price,
-      service: 'Holidays',
-      fields: { country: tripCountry[d.name] || d.name },
-    });
   const routes = [cities[1], cities[7], cities[8], cities[13], cities[0]]
     .filter((c) => c.code !== city.code)
     .slice(0, 4);
@@ -316,7 +308,7 @@ export function HomeSections({
               tag={d.tag}
               sub={`${d.country} · Sample from ${price(d.price)}`}
               description={d.description}
-              onClick={() => destination(d)}
+              href={destinationGuidePath(d.name)}
             />
           ))}
         </div>
@@ -387,19 +379,7 @@ export function HomeSections({
               title={title}
               image={image}
               tag={name}
-              onClick={() => {
-                const d = destinations.find((x) => x.name === name);
-                if (d) destination(d);
-                else
-                  open({
-                    title,
-                    tag: name,
-                    copy: 'Explore national parks and guided wildlife journeys.',
-                    image,
-                    service: 'Holidays',
-                    fields: { country: 'Kenya', globeCountry: 'Kenya' },
-                  });
-              }}
+              href={destinationGuidePath(name)}
             />
           ))}
         </Rail>
@@ -537,18 +517,9 @@ export function HomeSections({
               city.name === 'Mumbai' ? weekendImages[name] ?? cityImage : undefined;
 
             return (
-              <button
+              <Link
                 key={name}
-                onClick={() =>
-                  open({
-                    title: name,
-                    tag: `NEAR ${city.name.toUpperCase()}`,
-                    copy: `Plan a short getaway from ${city.name} with time to explore ${name} at your own pace.`,
-                    image: image ?? cityImage,
-                    service: 'Hotels',
-                    fields: { destination: name },
-                  })
-                }
+                href={destinationGuidePath(name)}
               >
                 {image && <img src={media(image)} alt="" loading="lazy" />}
                 <span className="weekend-card-label">
@@ -556,7 +527,7 @@ export function HomeSections({
                   <span>{name}</span>
                   <ArrowUpRight size={18} />
                 </span>
-              </button>
+              </Link>
             );
           })}
         </div>
@@ -569,7 +540,7 @@ export function HomeSections({
             copy="Pick a marker to preview a destination."
           />
           {showMap ? (
-            <DiscoveryMap onOpen={destination} />
+            <DiscoveryMap />
           ) : (
             <div className="map-placeholder" />
           )}

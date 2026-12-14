@@ -391,6 +391,9 @@ export const moods = [
 export function publicFile(file: string) {
   return `${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/${file}`;
 }
+export function destinationGuidePath(name: string) {
+  return `/destination/?${new URLSearchParams({ city: name })}`;
+}
 export function mediaFile(file: string) {
   return publicFile(`media/${file}`);
 }

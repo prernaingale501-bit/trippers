@@ -1,5 +1,6 @@
 'use client';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import {
   ArrowDown,
@@ -31,6 +32,7 @@ import {
   cities,
   countries,
   destinations,
+  destinationGuidePath,
   dateIn,
   localDate,
   media,
@@ -158,6 +160,7 @@ export default function Home() {
   const environment = useEnvironment(city);
   const fromCity = findRouteCity(forms.Flights.from);
   const toCity = findRouteCity(forms.Flights.to);
+  const guideCity = toCity?.name || forms.Flights.to.trim() || city.name;
   const night = environment.lighting === 'night';
   const fromSkyline = useLoadedRouteImage(
     active === 'Home' ? fromCity : undefined,
@@ -183,6 +186,11 @@ export default function Home() {
         : scenes[active].image;
   useEffect(() => {
     setToday(localDate());
+    const stay = new URLSearchParams(window.location.search).get('stay')?.trim().slice(0, 100);
+    if (stay) {
+      setActive('Hotels');
+      setService('Hotels');
+    }
     setForms((previous) => {
       const departure = dateIn(7);
       const end = dateIn(10);
@@ -194,6 +202,7 @@ export default function Home() {
           departure: booking.departure || departure,
           return: booking.return || end,
           departure2: booking.departure2 || end,
+          ...(category === 'Hotels' && stay ? { destination: stay } : {}),
         };
       }
       return next;
@@ -578,39 +587,30 @@ export default function Home() {
                 {scene?.description ||
                   `From ${fromCity?.name ?? city.name} to anywhere in the world. Discover your next extraordinary journey.`}
               </p>
-              <button
-                className="city-button"
-                onClick={() => {
-                  setQuery('');
-                  setDialog('cities');
-                }}
-              >
-                <MapPin size={16} />
-                Explore from {city.name}
-                <ChevronDown size={14} />
-              </button>
+              <div className="hero-city-actions">
+                {(active === 'Home' || active === 'Flights') && (
+                  <Link className="city-button explore-city-button" href={destinationGuidePath(guideCity)}>
+                    Explore {guideCity}
+                    <ArrowUpRight size={16} />
+                  </Link>
+                )}
+                <button
+                  className="city-button"
+                  onClick={() => {
+                    setQuery('');
+                    setDialog('cities');
+                  }}
+                >
+                  <MapPin size={16} />
+                  From {city.name}
+                  <ChevronDown size={14} />
+                </button>
+              </div>
             </div>
             {active === 'Holidays' && holidaySpotlight && (
-              <button
+              <Link
                 className="holiday-spotlight"
-                onClick={() =>
-                  openDetail({
-                    title: holidaySpotlight.name,
-                    image: holidayWinter
-                      ? 'switzerland-winter'
-                      : holidaySpotlight.image,
-                    tag: holidayWinter
-                      ? 'WINTER PREVIEW · TYPICAL CONDITIONS'
-                      : 'HOLIDAY DISCOVERY',
-                    copy: holidaySpotlight.description,
-                    price: holidaySpotlight.price,
-                    service: 'Holidays',
-                    fields: {
-                      country: holidayCountry,
-                      globeCountry: holidayCountry,
-                    },
-                  })
-                }
+                href={destinationGuidePath(holidaySpotlight.name)}
               >
                 <img
                   src={media(
@@ -625,7 +625,7 @@ export default function Home() {
                   {holidayWinter ? ' · Winter preview' : ''}
                 </span>
                 <ArrowUpRight size={16} />
-              </button>
+              </Link>
             )}
             {active === 'Home' ? (
               <div className="route-skyline-labels">
