@@ -1,18 +1,18 @@
 @font-face {
   font-family: DM Sans;
-  src: url('/trippers/media/sans.woff2') format('woff2');
+  src: url('../public/media/sans.woff2') format('woff2');
   font-weight: 400 700;
   font-display: swap;
 }
 @font-face {
   font-family: Playfair;
-  src: url('/trippers/media/serif.woff2') format('woff2');
+  src: url('../public/media/serif.woff2') format('woff2');
   font-weight: 400 700;
   font-display: swap;
 }
 @font-face {
   font-family: Playfair;
-  src: url('/trippers/media/italic.woff2') format('woff2');
+  src: url('../public/media/italic.woff2') format('woff2');
   font-style: italic;
   font-weight: 400 700;
   font-display: swap;
@@ -459,7 +459,7 @@ h3 {
   height: auto;
   inset: 10% 10% auto auto;
   border-radius: 50%;
-  background: url('/trippers/media/earth.jpg') 47% center/auto 100%;
+  background: url('../public/media/earth.jpg') 47% center/auto 100%;
   box-shadow:
     inset -48px -25px 75px #03101d,
     0 0 35px #6ab9f66e;
@@ -1688,4 +1688,243 @@ h3 {
 }
 .flight-route path {
   animation-iteration-count: 1;
+}
+
+.hero-media .hero-photo {
+  transition: filter 450ms ease;
+}
+.light-morning .hero-photo {
+  filter: brightness(0.95) saturate(0.94) sepia(0.1);
+}
+.light-sunset .hero-photo {
+  filter: brightness(0.84) sepia(0.24) saturate(1.2);
+}
+.light-night .hero-photo {
+  filter: brightness(0.64) saturate(0.8);
+}
+.light-night picture:has(img[src$='mumbai-night.webp']) .hero-photo {
+  filter: none;
+}
+.weather-muted .hero-photo {
+  opacity: 0.86;
+}
+.environment-control {
+  position: absolute;
+  right: 0;
+  bottom: 178px;
+  display: grid;
+  gap: 3px;
+  padding: 8px 10px;
+  background: #0b1728dc;
+  border: 1px solid #ffffff4d;
+  border-radius: 10px;
+  font-size: 0.75rem;
+}
+.environment-control select {
+  color: #fff;
+  background: #0b1728;
+  font: inherit;
+  padding: 4px;
+  border: 0;
+}
+.hero-location {
+  flex-wrap: wrap;
+  max-width: 280px;
+}
+.hero-location > small {
+  width: 100%;
+}
+.intelligence-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+.intelligence-grid .route-card {
+  justify-content: start;
+}
+.intelligence-grid p {
+  margin: 4px 0 0;
+}
+@media (max-width: 700px) {
+  .environment-control {
+    bottom: 130px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-media .hero-photo {
+    transition: none;
+  }
+}
+
+.discovery-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  padding-top: 28px;
+  color: #08717c;
+  font-weight: 700;
+}
+.budget-explorer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(20px, 5vw, 65px);
+}
+.budget-controls .dialog-field {
+  margin-block: 14px;
+}
+.budget-controls input[type='range'] {
+  width: 100%;
+  accent-color: #087e8b;
+}
+.budget-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 280px;
+  overflow: auto;
+}
+.budget-list li {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #dce4e6;
+}
+.budget-list label {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.budget-explorer .chips button[aria-pressed='true'] {
+  background: #0b1728;
+  color: white;
+}
+.budget-comparison {
+  margin-top: 20px;
+}
+.editable-plan textarea {
+  display: block;
+  width: 100%;
+}
+.result-row p {
+  white-space: pre-line;
+}
+@media (max-width: 700px) {
+  .budget-explorer {
+    grid-template-columns: 1fr;
+  }
+}
+
+.panorama-demo {
+  margin: 14px 0;
+}
+.panorama-stage {
+  height: clamp(230px, 50vh, 400px);
+  border-radius: 10px;
+}
+.panorama-demo figcaption {
+  margin-top: 8px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.holiday-spotlight {
+  position: absolute;
+  inset: auto 0 166px auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(100%, 280px);
+  padding: 7px 12px 7px 7px;
+  border: 1px solid #ffffff55;
+  border-radius: 10px;
+  background: #0b1728ed;
+  color: white;
+  text-align: left;
+}
+.holiday-spotlight img {
+  width: 50px;
+  height: 38px;
+  border-radius: 5px;
+}
+@media (max-width: 700px) {
+  .holiday-spotlight {
+    bottom: 67px;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='system'] {
+    color-scheme: dark;
+    --paper: #0e1a24;
+    --white: #152631;
+    --ink: #f3f1ea;
+    --muted: #bec9cc;
+    --teal: #80c9cc;
+    --rust: #ed9b7c;
+    --line: #3a505b;
+  }
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #0e1a24;
+  --white: #152631;
+  --ink: #f3f1ea;
+  --muted: #bec9cc;
+  --teal: #80c9cc;
+  --rust: #ed9b7c;
+  --line: #3a505b;
+}
+.header.solid {
+  background: var(--white);
+}
+
+.earth-shell .globe-reset {
+  top: 22px;
+  right: max(6%, 24px);
+  font-size: 1.3rem;
+}
+
+.budget-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 12px;
+}
+.budget-controls .chips {
+  margin: 12px 0;
+}
+.sample-rooms {
+  margin: 10px 0;
+}
+.sample-rooms summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.plan-output .dialog-actions {
+  flex-wrap: wrap;
+}
+.planner .budget-fields label {
+  color: inherit;
+}
+
+.budget-globe {
+  position: relative;
+  height: 325px;
+  margin-block: 10px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #0b1728;
+}
+.budget-globe .earth-shell {
+  inset: 0;
+  width: 100%;
+}
+.budget-globe .earth-fallback {
+  height: 76%;
+  width: auto;
+  inset: 12% auto auto 50%;
+  translate: -50%;
 }

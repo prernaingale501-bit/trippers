@@ -17,8 +17,6 @@ import {
   airports,
   cities,
   countries,
-  dateIn,
-  localDate,
   type Booking,
   type Service,
 } from '../../lib/travel';
@@ -30,6 +28,8 @@ type Props = {
   set: (fields: Booking) => void;
   submit: () => void;
   error: string;
+  searching?: boolean;
+  today: string;
 };
 export function LocationInput({
   label,
@@ -74,6 +74,8 @@ export function BookingPanel({
   set,
   submit,
   error,
+  searching,
+  today,
 }: Props) {
   const flight = service === 'Flights';
   const transport =
@@ -105,7 +107,7 @@ export function BookingPanel({
           aria-label={label}
           type="date"
           value={data[key] || ''}
-          min={start || localDate()}
+          min={start || today || undefined}
           required
           onChange={(e) => set({ [key]: e.target.value })}
         />
@@ -322,9 +324,9 @@ export function BookingPanel({
               {date('Return date', 'return', data.departure)}
             </>
           )}
-          <button className="primary search" type="submit">
+          <button className="primary search" type="submit" disabled={searching}>
             <Search size={18} />
-            {actions[service]}
+            {searching ? 'Searching…' : actions[service]}
             <ArrowRight size={17} className="search-arrow" />
           </button>
         </div>
@@ -352,6 +354,12 @@ export function BookingPanel({
         )}
         {service === 'Hotels' && (
           <div className="fields extra">
+            {select('Room type', 'roomType', [
+              'Any room',
+              'Standard room',
+              'Deluxe room',
+              'Suite',
+            ])}
             {select('Price range', 'range', [
               'Any price',
               'Under ₹5,000',
@@ -399,13 +407,13 @@ export function initialBooking(service: Service): Booking {
   return {
     from: service === 'Flights' ? airports[0] : 'Mumbai',
     to: service === 'Flights' ? 'Delhi (DEL)' : 'Delhi',
-    departure: dateIn(7),
-    return: dateIn(10),
+    departure: '',
+    return: '',
     destination: 'Mumbai',
     country: 'Switzerland',
     nationality: 'India',
     from2: 'Delhi (DEL)',
     to2: 'Goa (GOI)',
-    departure2: dateIn(10),
+    departure2: '',
   };
 }

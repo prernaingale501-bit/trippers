@@ -1,4 +1,5 @@
 'use client';
+import { mediaFile } from '../../lib/travel';
 import { useEffect, useState } from 'react';
 import { MapPin, Minus, Plus } from 'lucide-react';
 import { destinations } from '../../lib/travel';
@@ -13,7 +14,7 @@ export function DiscoveryMap({
   const [zoom, setZoom] = useState(1);
   useEffect(() => {
     const abort = new AbortController();
-    fetch('/trippers/media/countries.geojson', { signal: abort.signal })
+    fetch(mediaFile('countries.geojson'), { signal: abort.signal })
       .then((r) => r.json())
       .then((data) => {
         type Ring = [number, number][];

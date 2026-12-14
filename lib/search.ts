@@ -55,6 +55,7 @@ export function sampleSearch({ service, fields }: SearchRequest) {
     ],
     Hotels: [
       fields.property || 'Any property',
+      fields.roomType || 'Any room',
       `${fields.rooms || '1'} room(s)`,
     ],
     Holidays: [fields.duration || '3–5 days', fields.mood || 'Any style'],
@@ -82,4 +83,45 @@ export function sampleSearch({ service, fields }: SearchRequest) {
         : [route, ...preferences[service]].filter(Boolean).join(' · '),
     price: amount ? amount + index * Math.round(amount * 0.25) : 0,
   }));
+}
+
+const liveEndpoint = process.env.NEXT_PUBLIC_SEARCH_ENDPOINT;
+
+export async function searchTravel(request: SearchRequest) {
+  if (!liveEndpoint)
+    return {
+      source: 'demo' as const,
+      results: await mockTravelSearch.search(request),
+    };
+  try {
+    const response = await fetch(liveEndpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(request),
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!response.ok) throw new Error('Supplier unavailable');
+    const results: unknown = await response.json();
+    if (
+      !Array.isArray(results) ||
+      results.length > 50 ||
+      !results.every(
+        (result) =>
+          result &&
+          typeof result.name === 'string' &&
+          result.name.length <= 100 &&
+          typeof result.detail === 'string' &&
+          result.detail.length <= 500 &&
+          Number.isFinite(result.price) &&
+          result.price >= 0,
+      )
+    )
+      throw new Error('Invalid supplier results');
+    return { source: 'provider' as const, results: results as SearchResult[] };
+  } catch {
+    return {
+      source: 'fallback' as const,
+      results: await mockTravelSearch.search(request),
+    };
+  }
 }

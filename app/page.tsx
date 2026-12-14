@@ -19,6 +19,12 @@ import {
   X,
 } from 'lucide-react';
 import { BookingPanel, initialBooking } from './components/BookingPanel';
+import {
+  DestinationIntelligence,
+  EnvironmentControl,
+  useEnvironment,
+  type EnvironmentMode,
+} from './components/Environment';
 import SceneVideo from './components/SceneVideo';
 import { HomeSections, type Detail } from './components/HomeSections';
 import {
@@ -26,7 +32,11 @@ import {
   categories,
   cities,
   countries,
+  destinations,
+  dateIn,
+  localDate,
   media,
+  mediaFile,
   scenes,
   services,
   type Booking,
@@ -35,8 +45,10 @@ import {
   type Service,
 } from '../lib/travel';
 
-import { mockTravelSearch, type SearchResult } from '../lib/search';
+import { sampleRooms } from '../lib/stays';
+import { searchTravel, type SearchResult } from '../lib/search';
 
+const Panorama = dynamic(() => import('./components/Panorama'), { ssr: false });
 const Earth = dynamic(() => import('./components/Earth'), { ssr: false });
 const currencies = { INR: 1, USD: 0.012, EUR: 0.011, GBP: 0.0095 };
 type Currency = keyof typeof currencies;
@@ -52,6 +64,9 @@ const getStored = <T,>(key: string, fallback: T): T => {
 };
 export default function Home() {
   const [active, setActive] = useState<Category>('Home');
+  const [environmentMode, setEnvironmentMode] =
+    useState<EnvironmentMode>('live');
+  const [today, setToday] = useState('');
   const [service, setService] = useState<Service>('Flights');
   const [city, setCity] = useState(cities[0]);
   const [forms, setForms] = useState(
@@ -62,14 +77,20 @@ export default function Home() {
       >,
   );
   const [dialog, setDialog] = useState<Dialog | null>(null);
+  const [tourOpen, setTourOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [detail, setDetail] = useState<Detail | null>(null);
   const [request, setRequest] = useState<SearchRequest | null>(null);
+  const [resultSource, setResultSource] = useState<
+    'demo' | 'provider' | 'fallback'
+  >('demo');
+  const [searching, setSearching] = useState(false);
   const [results, setResults] = useState<SearchResult[]>([]);
   const [error, setError] = useState('');
   const [scrolled, setScrolled] = useState(false);
   const [mobile, setMobile] = useState(false);
   const [currency, setCurrency] = useState<Currency>('INR');
+  const [theme, setTheme] = useState('system');
   const [language, setLanguage] = useState('EN');
   const [account, setAccount] = useState('');
   const [saved, setSaved] = useState<Saved[]>([]);
@@ -85,22 +106,51 @@ export default function Home() {
     Switzerland: 'switzerland',
   };
   const hotelPoster = hotelPosters[forms.Hotels.destination] || 'resort';
+  const environment = useEnvironment(city, environmentMode);
+  const mumbaiNight = city.code === 'BOM' && environment.lighting === 'night';
+  const weatherCode = environment.weather?.code;
+  const weatherShade =
+    environmentMode === 'live' && weatherCode !== undefined && weatherCode >= 3
+      ? 'weather-muted'
+      : '';
   const background =
     active === 'Home'
-      ? city.image
+      ? mumbaiNight
+        ? 'mumbai-night'
+        : city.image
       : active === 'Hotels'
         ? hotelPoster
         : scenes[active].image;
   useEffect(() => {
+    setToday(localDate());
+    setForms((previous) => {
+      const departure = dateIn(7);
+      const end = dateIn(10);
+      const next = { ...previous };
+      for (const category of services) {
+        const booking = previous[category];
+        next[category] = {
+          ...booking,
+          departure: booking.departure || departure,
+          return: booking.return || end,
+          departure2: booking.departure2 || end,
+        };
+      }
+      return next;
+    });
     setSaved(getStored('tripverse-saved', []));
     setAccount(getStored('tripverse-account', ''));
     setCurrency(getStored('tripverse-currency', 'INR'));
     setLanguage(getStored('tripverse-language', 'EN'));
+    setTheme(getStored('tripverse-theme', 'system'));
     const onScroll = () => setScrolled(window.scrollY > 44);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
   useEffect(() => {
     if (dialog && !modal.current?.open) modal.current?.showModal();
     if (!dialog && modal.current?.open) modal.current.close();
@@ -161,14 +211,21 @@ export default function Home() {
           const old = prev[s];
           next[s] = {
             ...old,
-            from,
+            from:
+              old.from ===
+              (s === 'Flights' ? `${city.name} (${city.code})` : city.name)
+                ? from
+                : old.from,
             to:
-              from === old.to
+              from === old.to &&
+              old.from ===
+                (s === 'Flights' ? `${city.name} (${city.code})` : city.name)
                 ? s === 'Flights'
-                  ? airports[0]
-                  : cities[0].name
+                  ? airports.find((airport) => airport !== from)!
+                  : cities.find((candidate) => candidate.name !== from)!.name
                 : old.to,
-            destination: c.name,
+            destination:
+              old.destination === city.name ? c.name : old.destination,
           };
           return next;
         },
@@ -177,6 +234,7 @@ export default function Home() {
     );
   };
   const openDetail = (item: Detail) => {
+    setTourOpen(false);
     setDetail(item);
     setDialog('detail');
   };
@@ -188,6 +246,7 @@ export default function Home() {
     localStorage.setItem('tripverse-saved', JSON.stringify(next));
   };
   const submit = async () => {
+    if (searching) return;
     const fields = forms[service];
     if (
       ['Flights', 'Trains', 'Buses', 'Cabs'].includes(service) &&
@@ -225,17 +284,36 @@ export default function Home() {
       return;
     }
     const nextRequest = { service, fields: { ...fields } };
-    setResults(await mockTravelSearch.search(nextRequest));
+    setSearching(true);
+    try {
+      const response = await searchTravel(nextRequest);
+      setResults(response.results);
+      setResultSource(response.source);
+    } finally {
+      setSearching(false);
+    }
     setRequest(nextRequest);
     setDialog('results');
   };
   const scene = active === 'Home' ? null : scenes[active];
+  const holidayCountry = forms.Holidays.country;
+  const holidaySpotlight = destinations.find(
+    (destination) =>
+      destination.name === holidayCountry ||
+      destination.country === holidayCountry ||
+      (destination.name === 'Tokyo' && holidayCountry === 'Japan'),
+  );
+  const holidayMonth = Number(forms.Holidays.departure.split('-')[1]);
+  const holidayWinter =
+    holidayCountry === 'Switzerland' && [12, 1, 2, 3].includes(holidayMonth);
+
   const caption =
     active === 'Hotels'
       ? forms.Hotels.destination === 'Mumbai'
         ? 'Featured resort scenery'
         : `Stays in ${forms.Hotels.destination || city.name}`
-      : scene?.caption || city.landmark;
+      : scene?.caption ||
+        (mediaKey === 'mumbai-night' ? 'Marine Drive' : city.landmark);
   return (
     <>
       <a className="skip" href="#booking">
@@ -267,6 +345,9 @@ export default function Home() {
                 {category}
               </button>
             ))}
+            <a href="#planner" onClick={() => setMobile(false)}>
+              Concierge
+            </a>
             <a href="#offers" onClick={() => setMobile(false)}>
               Offers
             </a>
@@ -317,7 +398,13 @@ export default function Home() {
             active === 'Home' ? `${city.name} travel` : `${active} travel`
           }
         >
-          <div className="hero-media">
+          <div
+            className={
+              active === 'Home'
+                ? `hero-media light-${environment.lighting} ${weatherShade}`
+                : 'hero-media'
+            }
+          >
             {previousMedia && (
               <img className="old-photo" src={media(previousMedia)} alt="" />
             )}
@@ -326,7 +413,7 @@ export default function Home() {
                 {mediaKey === 'mumbai-waterfront' && (
                   <source
                     media="(max-width: 700px)"
-                    srcSet="/trippers/media/mumbai-mobile.webp"
+                    srcSet={media('mumbai-mobile')}
                   />
                 )}
                 <img
@@ -337,13 +424,21 @@ export default function Home() {
                 />
               </picture>
             )}
+            {active === 'Home' &&
+              mumbaiNight &&
+              mediaKey === 'mumbai-night' && (
+                <SceneVideo
+                  key="mumbai-night"
+                  source={mediaFile('mumbai-night.mp4')}
+                />
+              )}
             {(active === 'Flights' ||
               active === 'Trains' ||
               (active === 'Hotels' &&
-                ['Mumbai', 'Maldives'].includes(forms.Hotels.destination))) && (
+                forms.Hotels.destination === 'Maldives')) && (
               <SceneVideo
                 key={active}
-                source={`/trippers/media/${active.toLowerCase()}.mp4`}
+                source={mediaFile(`${active.toLowerCase()}.mp4`)}
                 reverse={active === 'Flights'}
               />
             )}
@@ -417,6 +512,49 @@ export default function Home() {
                 <ChevronDown size={14} />
               </button>
             </div>
+            {active === 'Holidays' && holidaySpotlight && (
+              <button
+                className="holiday-spotlight"
+                onClick={() =>
+                  openDetail({
+                    title: holidaySpotlight.name,
+                    image: holidayWinter
+                      ? 'switzerland-winter'
+                      : holidaySpotlight.image,
+                    tag: holidayWinter
+                      ? 'WINTER PREVIEW · TYPICAL CONDITIONS'
+                      : 'HOLIDAY DISCOVERY',
+                    copy: holidaySpotlight.description,
+                    price: holidaySpotlight.price,
+                    service: 'Holidays',
+                    fields: {
+                      country: holidayCountry,
+                      globeCountry: holidayCountry,
+                    },
+                  })
+                }
+              >
+                <img
+                  src={media(
+                    holidayWinter
+                      ? 'switzerland-winter'
+                      : holidaySpotlight.image,
+                  )}
+                  alt=""
+                />
+                <span>
+                  {holidaySpotlight.name}
+                  {holidayWinter ? ' · Winter preview' : ''}
+                </span>
+                <ArrowUpRight size={16} />
+              </button>
+            )}
+            {active === 'Home' && (
+              <EnvironmentControl
+                mode={environmentMode}
+                setMode={setEnvironmentMode}
+              />
+            )}
             <div className="hero-location">
               <span>
                 <MapPin size={16} />
@@ -429,6 +567,9 @@ export default function Home() {
                     : `${city.name.toUpperCase()}, ${city.country.toUpperCase()}`}
                 </small>
               </div>
+              {active === 'Home' && environment.time && (
+                <small>{environment.time} local · Illustrative scene</small>
+              )}
             </div>
           </div>
         </section>
@@ -439,6 +580,8 @@ export default function Home() {
             set={update}
             submit={submit}
             error={error}
+            searching={searching}
+            today={today}
           />
         </div>
         <HomeSections
@@ -447,10 +590,24 @@ export default function Home() {
           book={(s, fields) => select(s, fields, true)}
           open={openDetail}
           preferences={() => setDialog('preferences')}
+          intelligence={
+            <DestinationIntelligence city={city} environment={environment} />
+          }
+          save={save}
+          saved={saved}
         />
       </main>
       <dialog
         className="modal"
+        aria-label={
+          dialog === 'results'
+            ? 'Search results'
+            : dialog === 'trips'
+              ? 'My Trips'
+              : dialog === 'detail'
+                ? detail?.title
+                : 'TripVerse settings and discovery'
+        }
         ref={modal}
         onCancel={() => setDialog(null)}
         onClick={(e) => {
@@ -541,6 +698,23 @@ export default function Home() {
                     <option value="EN">English</option>
                     <option value="HI">Hindi</option>
                     <option value="FR">French</option>
+                  </select>
+                </label>
+                <label className="dialog-field">
+                  Appearance
+                  <select
+                    value={theme}
+                    onChange={(event) => {
+                      setTheme(event.target.value);
+                      localStorage.setItem(
+                        'tripverse-theme',
+                        JSON.stringify(event.target.value),
+                      );
+                    }}
+                  >
+                    <option value="system">System</option>
+                    <option value="light">Light</option>
+                    <option value="dark">Dark</option>
                   </select>
                 </label>
                 <p className="muted">
@@ -638,13 +812,27 @@ export default function Home() {
             )}
             {dialog === 'results' && request && (
               <>
-                <p className="eyebrow">DEMONSTRATION RESULTS</p>
+                <p className="eyebrow">
+                  {resultSource === 'provider'
+                    ? 'SUPPLIER RESULTS'
+                    : 'DEMONSTRATION RESULTS'}
+                </p>
+                {resultSource === 'fallback' && (
+                  <p role="status">
+                    The supplier is unavailable. Showing sample results.
+                  </p>
+                )}
+                {resultSource === 'provider' && results.length === 0 && (
+                  <p>No matching offers were returned.</p>
+                )}
                 <h2>{request.service} search</h2>
                 <p className="muted">
                   <CalendarDays size={15} /> {request.fields.departure} ·{' '}
                   {request.service === 'Visa'
                     ? 'Planning checklist only'
-                    : 'Sample pricing and availability'}
+                    : resultSource === 'provider'
+                      ? 'Supplier quotes · subject to availability'
+                      : 'Sample pricing and availability'}
                 </p>
                 {results.map((result) => (
                   <div className="result-row" key={result.name}>
@@ -694,6 +882,52 @@ export default function Home() {
                       <li key={item}>{item}</li>
                     ))}
                   </ul>
+                )}
+                {detail.service === 'Hotels' && (
+                  <>
+                    <button
+                      className="secondary"
+                      aria-expanded={tourOpen}
+                      onClick={() => setTourOpen(!tourOpen)}
+                    >
+                      {tourOpen ? 'Close 360° demo' : 'Try the 360° tour demo'}
+                    </button>
+                    {tourOpen && <Panorama />}
+                    {detail.price && (
+                      <details className="sample-rooms">
+                        <summary>Compare sample room types</summary>
+                        {sampleRooms.map((room) => (
+                          <div className="result-row" key={room.name}>
+                            <div>
+                              <strong>{room.name}</strong>
+                              <p>
+                                {room.size} m² · {room.bed} · {room.view} view ·
+                                Up to {room.guests} guests
+                              </p>
+                              <p>
+                                Sample {price(detail.price! * room.multiplier)}{' '}
+                                per night. Confirm cancellation terms with the
+                                supplier.
+                              </p>
+                            </div>
+                            <button
+                              className="secondary"
+                              onClick={() => {
+                                select(
+                                  'Hotels',
+                                  { ...detail.fields, roomType: room.name },
+                                  true,
+                                );
+                                setDialog(null);
+                              }}
+                            >
+                              Select {room.name}
+                            </button>
+                          </div>
+                        ))}
+                      </details>
+                    )}
+                  </>
                 )}
                 {detail.price && (
                   <p className="price">

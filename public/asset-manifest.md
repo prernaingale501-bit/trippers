@@ -42,6 +42,15 @@ All photographs, clips, fonts, and map data are served locally. Wikimedia photos
 
 ## Production asset gaps
 
-- The city, bus, cab and visa scenes currently use still photography. The city scenes need licensed, geographically matched horizontal footage for the full cinematic treatment.
+- Mumbai has a licensed Marine Drive night clip. Other city views and the bus, cab and visa scenes use still photography and need matching licensed footage for the full cinematic treatment.
 - The flight and resort scenes use real footage. The brief’s custom aircraft model, hotel environments, night lights and cloud layers on the Earth globe need dedicated production assets.
 - Confirm source provenance, editorial context, any applicable property or trademark restrictions, and commercial usage before deployment.
+
+## Environment variants
+
+| Local asset | Destination and variant | Source and credit | License | Fallback |
+| --- | --- | --- | --- | --- |
+| mumbai-night.webp | Mumbai, night | [Marine Drive at night / Aam422](https://commons.wikimedia.org/wiki/File:Bombay21.jpg) | Public domain | mumbai-waterfront.webp |
+| switzerland-winter.webp | Wengen, Swiss winter | [Wengen in winter / Jpatokal](https://commons.wikimedia.org/wiki/File:Wengen_in_winter.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | switzerland.webp |
+| demo-room-panorama.webp | 360° tour demonstration, Dsegh, Armenia | [Hovhannes Tumanyan House Museum / Aleksey Chalabyan](https://commons.wikimedia.org/wiki/File:360_panorama_-_Initial_room_in_Hovhannes_Tumanyan_house_museum_in_Dsegh.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Same image in flat projection |
+| mumbai-night.webm, mumbai-night.mp4 | Marine Drive at night, 1280×720, 12-second excerpt, resized, transcoded and muted | [Timelapse at Marine Drive Mumbai / Tiven Gonsalves](https://commons.wikimedia.org/wiki/File:Timelapse_at_Marine_Drive_Mumbai.webm) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | mumbai-night.webp |

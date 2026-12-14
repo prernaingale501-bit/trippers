@@ -1,7 +1,26 @@
 'use client';
+import { mediaFile } from '../../lib/travel';
 import { useEffect, useRef, useState } from 'react';
 import type { GlobeInstance } from 'globe.gl';
 import { cities, destinations } from '../../lib/travel';
+
+type Marker = { name: string; lat: number; lng: number };
+const defaultMarkers = [
+  ...destinations,
+  ...cities.filter((city) => city.code === 'BOM'),
+];
+const countryByMarker: Record<string, string> = {
+  Bali: 'Indonesia',
+  Paris: 'France',
+  Dubai: 'United Arab Emirates',
+  Tokyo: 'Japan',
+  Sydney: 'Australia',
+  Mumbai: 'India',
+  Goa: 'India',
+};
+export function globeCountryFor(name: string) {
+  return countryByMarker[name] ?? name;
+}
 
 type Feature = {
   properties: { ADMIN: string; LABEL_X: number; LABEL_Y: number };
@@ -9,25 +28,32 @@ type Feature = {
 export default function Earth({
   country,
   onPick,
+  markers = defaultMarkers,
 }: {
   country: string;
   onPick: (country: string) => void;
+  markers?: Marker[];
 }) {
   const holder = useRef<HTMLDivElement>(null);
   const globe = useRef<GlobeInstance | null>(null);
   const features = useRef<Feature[]>([]);
   const selection = useRef(country);
   const callback = useRef(onPick);
+  const markerData = useRef(markers);
   const [ready, setReady] = useState(false);
   useEffect(() => {
     callback.current = onPick;
   }, [onPick]);
   useEffect(() => {
+    markerData.current = markers;
+    globe.current?.pointsData(markers);
+  }, [markers]);
+  useEffect(() => {
     selection.current = country;
     const feature = features.current.find(
       (f) => f.properties.ADMIN === country,
     );
-    if (globe.current && feature) {
+    if (globe.current) {
       globe.current.controls().autoRotate = false;
       globe.current.polygonCapColor((p) =>
         (p as Feature).properties.ADMIN === country
@@ -36,9 +62,9 @@ export default function Earth({
       );
       globe.current.pointOfView(
         {
-          lat: feature.properties.LABEL_Y,
-          lng: feature.properties.LABEL_X,
-          altitude: 1.65,
+          lat: feature?.properties.LABEL_Y ?? 17,
+          lng: feature?.properties.LABEL_X ?? 23,
+          altitude: feature ? 1.65 : 2.65,
         },
         matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 900,
       );
@@ -61,8 +87,8 @@ export default function Earth({
     }
     Promise.all([
       import('globe.gl'),
-      fetch('/trippers/media/countries.geojson', { signal: abort.signal }).then((r) =>
-        r.json(),
+      fetch(mediaFile('countries.geojson'), { signal: abort.signal }).then(
+        (r) => r.json(),
       ),
     ])
       .then(([module, geo]) => {
@@ -77,7 +103,7 @@ export default function Earth({
         );
         instance
           .backgroundColor('rgba(0,0,0,0)')
-          .globeImageUrl('/trippers/media/earth.jpg')
+          .globeImageUrl(mediaFile('earth.jpg'))
           .atmosphereColor('#91c4ff')
           .atmosphereAltitude(0.15)
           .polygonsData(features.current)
@@ -93,27 +119,13 @@ export default function Earth({
           .onPolygonClick((f) =>
             callback.current((f as Feature).properties.ADMIN),
           )
-          .pointsData([
-            ...destinations,
-            ...cities.filter((c) => c.name === 'Mumbai'),
-          ])
+          .pointsData(markerData.current)
           .pointColor(() => '#ff9a70')
           .pointAltitude(0.018)
           .pointRadius(0.33)
-          .pointLabel((p) => (p as { name: string }).name)
+          .pointLabel((p) => (p as Marker).name)
           .onPointClick((p) =>
-            callback.current(
-              (
-                {
-                  Bali: 'Indonesia',
-                  Paris: 'France',
-                  Dubai: 'United Arab Emirates',
-                  Tokyo: 'Japan',
-                  Sydney: 'Australia',
-                  Mumbai: 'India',
-                } as Record<string, string>
-              )[(p as { name: string }).name] || (p as { name: string }).name,
-            ),
+            callback.current(globeCountryFor((p as Marker).name)),
           )
           .pointOfView({
             lat: selected?.properties.LABEL_Y ?? 18,
@@ -159,6 +171,23 @@ export default function Earth({
     >
       {!ready && <div className="earth-fallback" />}
       <div className="earth-canvas" ref={holder} />
+      {ready && (
+        <button
+          className="scene-control globe-reset"
+          aria-label="Back to globe"
+          onClick={() => {
+            const instance = globe.current;
+            if (!instance) return;
+            instance.controls().autoRotate = false;
+            instance.pointOfView(
+              { lat: 17, lng: 23, altitude: 2.65 },
+              matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 600,
+            );
+          }}
+        >
+          <span aria-hidden="true">↺</span>
+        </button>
+      )}
     </div>
   );
 }

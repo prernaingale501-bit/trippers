@@ -388,8 +388,14 @@ export const moods = [
   ['Solo travel', 'tokyo', 'Tokyo'],
   ['Adventure holidays', 'thailand', 'Thailand'],
 ];
+export function publicFile(file: string) {
+  return `${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/${file}`;
+}
+export function mediaFile(file: string) {
+  return publicFile(`media/${file}`);
+}
 export function media(image: string) {
-  return `/trippers/media/${image}.${image === 'earth' ? 'jpg' : 'webp'}`;
+  return mediaFile(`${image}.${image === 'earth' ? 'jpg' : 'webp'}`);
 }
 export function localDate(date = new Date()) {
   return new Date(date.getTime() - date.getTimezoneOffset() * 60_000)
