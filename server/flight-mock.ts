@@ -36,7 +36,7 @@ export async function handleFlightMock(request: Request, path: string, ownerId: 
   const getOffer = (value: string) => state.offers.get(value) ?? (value === fixtureOffer.offerId ? fixtureOffer : undefined);
   const getSession = (value: string) => {
     const session = state.sessions.get(value);
-    return session?.ownerId === ownerId ? session : undefined;
+    return session?.ownerId === ownerId && Date.parse(session.expiresAt) > Date.now() ? session : undefined;
   };
 
   if (path === 'airports/search' && method === 'GET') {
@@ -50,10 +50,17 @@ export async function handleFlightMock(request: Request, path: string, ownerId: 
     return json(airports);
   }
   if (path === 'flights/search' && method === 'POST') {
+    if (!/^[A-Z]{3}$/.test(body.origin) || !/^[A-Z]{3}$/.test(body.destination) || body.origin === body.destination || !/^\d{4}-\d{2}-\d{2}$/.test(body.departureDate) || !Number.isInteger(body.adults) || body.adults < 1 || body.adults > 6) return failure(422,'VALIDATION_ERROR','Check route, date and travellers');
     const legs = [{ origin: body.origin, destination: body.destination, date: body.departureDate }];
     if (body.tripType === 'ROUND_TRIP' && body.returnDate) {
       legs.push({ origin: body.destination, destination: body.origin, date: body.returnDate });
     }
+    if (body.tripType === 'MULTI_CITY') {
+      if (!/^[A-Z]{3}$/.test(body.origin2) || !/^[A-Z]{3}$/.test(body.destination2) || body.origin2===body.destination2 || !/^\d{4}-\d{2}-\d{2}$/.test(body.date2)) return failure(422,'VALIDATION_ERROR','Check second flight');
+      legs.push({origin:body.origin2,destination:body.destination2,date:body.date2});
+    }
+    if (legs.some(leg=>!/^\d{4}-\d{2}-\d{2}$/.test(leg.date)||leg.date<new Date().toISOString().slice(0,10)) || legs.some((leg,i)=>i>0&&leg.date<legs[i-1].date)) return failure(422,'VALIDATION_ERROR','Choose valid travel dates');
+    const offers = [0,1,2].map(variant=>{
     const offerId = id('offer');
     const segments = legs.map((leg, index) => ({
       ...fixtureOffer.segments[0],
@@ -61,8 +68,8 @@ export async function handleFlightMock(request: Request, path: string, ownerId: 
       flightNumber: index ? '6E 205' : fixtureOffer.segments[0].flightNumber,
       origin: leg.origin,
       destination: leg.destination,
-      departure: `${leg.date}T06:00:00+05:30`,
-      arrival: `${leg.date}T08:15:00+05:30`,
+      departure: `${leg.date}T${['06','11','17'][variant]}:00:00+05:30`,
+      arrival: `${leg.date}T${['08','13','19'][variant]}:15:00+05:30`,
     }));
     const offer = {
       ...fixtureOffer,
@@ -70,10 +77,12 @@ export async function handleFlightMock(request: Request, path: string, ownerId: 
       segments,
       cabin: body.cabin,
       expiresAt: new Date(Date.now() + 30 * 60_000).toISOString(),
-      price: { ...fixtureOffer.price, total: fixtureOffer.price.total * segments.length },
+      price: { ...fixtureOffer.price, base: (fixtureOffer.price.base + variant*25000)*segments.length*body.adults, tax: fixtureOffer.price.tax*segments.length*body.adults, total: (fixtureOffer.price.total+variant*25000)*segments.length*body.adults },
+      passengerCount: body.adults,
     };
     state.offers.set(offerId, offer);
-    return json({ offers: [offer], nextCursor: null });
+    return offer; });
+    return json({ offers, nextCursor: null });
   }
   if (path === 'flights/reprice' && method === 'POST') {
     const offer = getOffer(body.offerId);
@@ -106,19 +115,22 @@ export async function handleFlightMock(request: Request, path: string, ownerId: 
   if (path === 'bookings/passengers' && method === 'POST') {
     const session = getSession(body.sessionId);
     if (!session) return failure(409, 'SESSION_EXPIRED', 'Checkout session expired');
-    session.passengers = body.passengers ?? [];
+    if (!Array.isArray(body.passengers) || body.passengers.length !== getOffer(session.offerId)?.passengerCount || body.passengers.some((p:any)=>!p.firstName||!p.lastName||!p.dateOfBirth)) return failure(422,'VALIDATION_ERROR','Enter all passenger details');
+    session.passengers = body.passengers;
     session.contact = body.contact;
     return json({ sessionId: session.sessionId, passengers: session.passengers });
   }
   if (path === 'bookings/seat-selection' && method === 'POST') {
     const session = getSession(body.sessionId);
     if (!session) return failure(409, 'SESSION_EXPIRED', 'Checkout session expired');
+    if (!session.passengers.some((p:any)=>p.passengerId===body.passengerId) || !getOffer(session.offerId)?.segments.some((s:any)=>s.segmentId===body.segmentId)) return failure(422,'VALIDATION_ERROR','Invalid passenger or segment');
     if (body.seatNumber === null) {
       session.selections = session.selections.filter((seat: any) => seat.passengerId !== body.passengerId || seat.segmentId !== body.segmentId);
       return json({ status: 'CLEARED', seatNumber: null, price: 0, currency: 'INR', holdExpiresAt: null });
     }
     const seat = Object.values(state.seatMaps).flat().find((item) => item.number === body.seatNumber && item.seatOfferId === body.seatOfferId);
     if (!seat || seat.status !== 'AVAILABLE') return failure(409, 'SEAT_UNAVAILABLE', 'Choose another seat');
+    if (session.selections.some((s:any)=>s.segmentId===body.segmentId&&s.seatNumber===body.seatNumber&&s.passengerId!==body.passengerId)) return failure(409,'SEAT_UNAVAILABLE','Seat already selected');
     session.selections = [...session.selections.filter((item: any) => item.passengerId !== body.passengerId || item.segmentId !== body.segmentId), { ...body, price: seat.price }];
     return json({ status: 'SELECTED', seatNumber: seat.number, price: seat.price, currency: seat.currency, holdExpiresAt: null });
   }
@@ -144,7 +156,7 @@ export async function handleFlightMock(request: Request, path: string, ownerId: 
   if (path === 'payments/create-order' && method === 'POST') {
     const session = getSession(body.sessionId);
     if (!session || session.quote?.quoteId !== body.quoteId) return failure(409, 'SESSION_EXPIRED', 'Review your trip again');
-    const payment = { ownerId, paymentId: id('pay'), gateway: 'MOCK', gatewayOrderId: id('mock_order'), amount: session.quote.price.total, currency: 'INR', status: 'PENDING' };
+    const payment = { ownerId, sessionId:session.sessionId, paymentId: id('pay'), gateway: 'MOCK', gatewayOrderId: id('mock_order'), amount: session.quote.price.total, currency: 'INR', status: 'PENDING' };
     state.payments.set(payment.paymentId, payment);
     return json(payment, 201);
   }
@@ -160,7 +172,8 @@ export async function handleFlightMock(request: Request, path: string, ownerId: 
     if (state.idempotency.has(ownerId + ':' + key)) return json(state.idempotency.get(ownerId + ':' + key));
     const session = getSession(body.sessionId);
     const payment = state.payments.get(body.paymentId);
-    if (!session || payment?.status !== 'PAID') return failure(409, 'PAYMENT_NOT_VERIFIED', 'Payment not verified');
+    if (!session || payment?.status !== 'PAID' || payment.ownerId!==ownerId || payment.sessionId!==session.sessionId) return failure(409, 'PAYMENT_NOT_VERIFIED', 'Payment not verified');
+    const existing = [...state.bookings.values()].find(b=>b.sessionId===session.sessionId&&b.ownerId===ownerId); if(existing)return json(existing);
     const booking = { ownerId, bookingId: id('book'), sessionId: session.sessionId, status: 'CONFIRMED', ticketStatus: 'ISSUED', pnr: 'DEMO01', isMock: true, price: session.quote.price, passengers: session.passengers, seats: session.selections.map((seat: any) => ({ passengerId: seat.passengerId, segmentId: seat.segmentId, seatNumber: seat.seatNumber, status: 'CONFIRMED' })) };
     state.bookings.set(booking.bookingId, booking);
     state.idempotency.set(ownerId + ':' + key, booking);

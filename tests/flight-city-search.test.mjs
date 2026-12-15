@@ -10,9 +10,25 @@ test('homepage sends selected domestic and international flight cities to Waylin
     const page = await browser.newPage();
     page.setDefaultTimeout(8_000);
     const requestedDestinations = [];
+    const requestedAirportRoutes = [];
+    let expectedAirportDestination = '';
     await page.route('**/api/v1/**', async (route) => {
       const request = route.request();
       const url = new URL(request.url());
+      if (url.pathname.endsWith('/flights/offers')) {
+        const body = request.postDataJSON();
+        assert.equal(request.method(), 'POST');
+        assert.deepEqual(body, {
+          origin: 'DEL', destination: expectedAirportDestination,
+          adults: 2, departure_date: '2099-12-22',
+        });
+        requestedAirportRoutes.push(body);
+        return route.fulfill({ json: {
+          provider: 'flightapi', bookable: false, adults: body.adults,
+          searched_at: '2099-12-01T08:00:00Z',
+          offers: [{ origin: 'DEL', destination: body.destination, departure: '2099-12-22T06:20:00', arrival: '2099-12-22T08:40:00', stops: 0, airlines: ['Demo Airline'], amount: 6871.21, currency: 'INR' }],
+        } });
+      }
       if (url.pathname.endsWith('/trips')) {
         assert.equal(request.method(), 'GET');
         assert.equal(url.searchParams.get('mode'), 'flight');
@@ -31,19 +47,22 @@ test('homepage sends selected domestic and international flight cities to Waylin
     await form.getByLabel('Departure', { exact: true }).fill('2099-12-22');
     await form.getByLabel('Travellers', { exact: true }).selectOption('2');
 
-    for (const [selectedCity, expectedCity] of [
-      ['Mumbai (BOM)', 'mumbai'],
-      ['Dubai (DXB)', 'dubai'],
+    for (const [selectedCity, expectedCity, expectedCode] of [
+      ['Mumbai (BOM)', 'mumbai', 'BOM'],
+      ['Dubai (DXB)', 'dubai', 'DXB'],
     ]) {
+      expectedAirportDestination = expectedCode;
       await form.getByLabel('To', { exact: true }).fill(selectedCity);
       await form.getByRole('button', { name: 'Search Flights', exact: true }).click();
       await page.getByRole('dialog', { name: 'Search results' }).getByText('No trips with enough seats for this route and date.').waitFor();
+      await page.getByRole('dialog', { name: 'Search results' }).getByText('Demo Airline').waitFor();
       assert.equal(requestedDestinations.at(-1), expectedCity);
       if (expectedCity === 'mumbai') {
         await page.getByRole('button', { name: 'Edit search' }).click();
       }
     }
     assert.deepEqual(requestedDestinations, ['mumbai', 'dubai']);
+    assert.deepEqual(requestedAirportRoutes.map((route) => route.destination), ['BOM', 'DXB']);
   } finally {
     await browser.close();
     preview.server.close();

@@ -5,6 +5,7 @@ import {
   requestItinerary,
   type Itinerary,
 } from '../../lib/itinerary';
+import ExploreDestinations from './ExploreDestinations';
 import { SeasonalExplorer } from './TripDiscovery';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
@@ -280,6 +281,7 @@ export function HomeSections({
   return (
     <>
       <nav className="wrap discovery-links" aria-label="Travel discovery">
+        <Link href="/explore/">Explore all destinations</Link>
         <a href="#moods">Travel by mood</a>
         <a href="#seasons">Seasonal escapes</a>
         <a href="#planner">Plan a trip</a>
@@ -299,19 +301,7 @@ export function HomeSections({
             </button>
           }
         />
-        <div className={`bento ${all ? 'expanded' : ''}`}>
-          {destinations.slice(0, all ? destinations.length : 3).map((d) => (
-            <PhotoCard
-              key={d.name}
-              image={d.image}
-              title={d.name}
-              tag={d.tag}
-              sub={`${d.country} · Sample from ${price(d.price)}`}
-              description={d.description}
-              href={destinationGuidePath(d.name)}
-            />
-          ))}
-        </div>
+        <ExploreDestinations all={all} />
       </section>
       <section className="band" id="offers">
         <div className="wrap editorial">
@@ -431,7 +421,7 @@ export function HomeSections({
       />
       <section className="wrap editorial" id="stays">
         <SectionHeading
-          label="CHECK IN SOMEWHERE SPECIAL"
+          label="/trippers/media/"
           title="Extraordinary stays"
         />
         <div className="three-grid">

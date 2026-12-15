@@ -1,6 +1,7 @@
 'use client';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import {
   ArrowDown,
@@ -45,7 +46,8 @@ import {
 
 import { sampleRooms } from '../lib/stays';
 import { searchTravel, type SearchResult } from '../lib/search';
-import { api, formatPaise, formatTripTime, searchWaylineTrips, type Mode, type Session, type Trip } from '../lib/wayline';
+import { api, formatPaise, formatTripTime, searchWaylineTrips, type Mode, type Session, type Trip, ApiError } from '../lib/wayline';
+import { searchComparison, type ComparisonResult } from '../lib/providers/comparison';
 import WaylineAccount from './components/WaylineAccount';
 
 const Panorama = dynamic(() => import('./components/Panorama'), { ssr: false });
@@ -54,9 +56,19 @@ const currencies = { INR: 1, USD: 0.012, EUR: 0.011, GBP: 0.0095 };
 type Currency = keyof typeof currencies;
 type Dialog = 'cities' | 'preferences' | 'account' | 'trips' | 'results' | 'detail';
 type Saved = { name: string; detail: string };
-type LiveLeg = { origin: string; destination: string; date: string; trips: Trip[] };
+type LiveLeg = {
+  origin: string;
+  destination: string;
+  date: string;
+  trips: Trip[];
+  tripsError?: string;
+  flightOffers?: ComparisonResult;
+  flightOffersError?: string;
+  flightOffersStatus?: number;
+};
 const liveModes: Partial<Record<Service, Mode>> = { Flights: 'flight', Trains: 'train', Buses: 'bus' };
 const inventoryCity = (value: string) => (findRouteCity(value)?.name ?? value.trim()).toLowerCase();
+const airportCode = (value: string) => (findRouteCity(value)?.code ?? value.trim()).toUpperCase();
 const getStored = <T,>(key: string, fallback: T): T => {
   try {
     return JSON.parse(localStorage.getItem(key) || 'null') ?? fallback;
@@ -112,6 +124,7 @@ function useLoadedRouteImage(
 }
 
 export default function Home() {
+  const router = useRouter();
   const [active, setActive] = useState<Category>('Home');
   const [today, setToday] = useState('');
   const [service, setService] = useState<Service>('Flights');
@@ -341,6 +354,13 @@ export default function Home() {
       setError('Choose a destination country from the list or globe.');
       return;
     }
+    if (['Flights'].includes(service)) {
+      const count = Number(fields.travellers || 1);
+      if (!Number.isInteger(count) || count < 1 || count > 6) { setError('Choose between 1 and 6 travellers.'); return; }
+      const query = new URLSearchParams({ origin: airportCode(fields.from), destination: airportCode(fields.to), from: inventoryCity(fields.from), to: inventoryCity(fields.to), date: fields.departure, adults: String(count), cabin: fields.cabin || 'Economy', type: fields.type || 'One way', returnDate: fields.return || '', origin2: airportCode(fields.from2 || ''), destination2: airportCode(fields.to2 || ''), date2: fields.departure2 || '' });
+      router.push(`/flights/?${query}`);
+      return;
+    }
     const nextRequest = { service, fields: { ...fields } };
     setSearching(true);
     try {
@@ -351,15 +371,54 @@ export default function Home() {
           setError('Choose between 1 and 6 travellers.');
           return;
         }
-        const legs = [{ origin: inventoryCity(fields.from), destination: inventoryCity(fields.to), date: fields.departure }];
+        const legs = [{
+          origin: inventoryCity(fields.from),
+          destination: inventoryCity(fields.to),
+          originCode: airportCode(fields.from),
+          destinationCode: airportCode(fields.to),
+          date: fields.departure,
+        }];
         if (service === 'Flights' && fields.type === 'Round trip') {
-          legs.push({ origin: legs[0].destination, destination: legs[0].origin, date: fields.return });
+          legs.push({
+            origin: legs[0].destination,
+            destination: legs[0].origin,
+            originCode: legs[0].destinationCode,
+            destinationCode: legs[0].originCode,
+            date: fields.return,
+          });
         } else if (service === 'Flights' && fields.type === 'Multi-city') {
-          legs.push({ origin: inventoryCity(fields.from2), destination: inventoryCity(fields.to2), date: fields.departure2 });
+          legs.push({
+            origin: inventoryCity(fields.from2),
+            destination: inventoryCity(fields.to2),
+            originCode: airportCode(fields.from2),
+            destinationCode: airportCode(fields.to2),
+            date: fields.departure2,
+          });
         }
         const results = await Promise.all(legs.map(async (leg) => {
-          const { trips } = await searchWaylineTrips({ mode, origin: leg.origin, destination: leg.destination }, leg.date, seats);
-          return { ...leg, trips };
+          const tripSearch = searchWaylineTrips({ mode, origin: leg.origin, destination: leg.destination }, leg.date, seats);
+          if (service !== 'Flights') {
+            const tripResult = await Promise.allSettled([tripSearch]);
+            return tripResult[0].status === 'fulfilled'
+              ? { ...leg, trips: tripResult[0].value.trips }
+              : { ...leg, trips: [], tripsError: tripResult[0].reason instanceof Error ? tripResult[0].reason.message : 'Demo inventory is unavailable.' };
+          }
+          const offersSearch = searchComparison('flight', {
+            origin: leg.originCode,
+            destination: leg.destinationCode,
+            adults: String(seats),
+            departure_date: leg.date,
+          });
+          const [tripResult, offersResult] = await Promise.allSettled([tripSearch, offersSearch]);
+          return {
+            ...leg,
+            trips: tripResult.status === 'fulfilled' ? tripResult.value.trips : [],
+            ...(tripResult.status === 'rejected' ? { tripsError: tripResult.reason instanceof Error ? tripResult.reason.message : 'Demo inventory is unavailable.' } : {}),
+            ...(offersResult.status === 'fulfilled' ? { flightOffers: offersResult.value } : {
+              flightOffersError: offersResult.reason instanceof Error ? offersResult.reason.message : 'FlightAPI search is unavailable.',
+              flightOffersStatus: offersResult.reason instanceof ApiError ? offersResult.reason.status : undefined,
+            }),
+          };
         }));
         setLiveResults({ legs: results, seats });
       } else {
@@ -866,7 +925,26 @@ export default function Home() {
                   <section key={index}>
                     <h3 className="live-trip-route">{leg.origin} → {leg.destination}</h3>
                     <p className="muted">{leg.date} · {liveResults.seats} {liveResults.seats === 1 ? 'traveller' : 'travellers'}</p>
-                    {leg.trips.length === 0 && <p>No trips with enough seats for this route and date.</p>}
+                    {request.service === 'Flights' && <div className="flightapi-results">
+                      <h4>FlightAPI price comparison</h4>
+                      <p className="muted">Search-only prices. These offers cannot be booked as demo trips.</p>
+                      {leg.flightOffersError && <div role="status">
+                        <p>FlightAPI search unavailable. {leg.flightOffersError}</p>
+                        {leg.flightOffersStatus === 401 && <button className="text-link" onClick={() => setDialog('account')}>Sign in to search FlightAPI</button>}
+                      </div>}
+                      {leg.flightOffers && <>
+                        <p className="muted">Prices checked {leg.flightOffers.searchedAt ? new Date(leg.flightOffers.searchedAt).toLocaleString() : 'just now'}. Price is for this search.</p>
+                        {leg.flightOffers.items.length === 0 && <p>No FlightAPI offers were returned.</p>}
+                        {leg.flightOffers.items.map((offer, offerIndex) => <article className="result-row" key={offerIndex}>
+                          <div><strong>{offer.title}</strong>
+                            {offer.details.map((detail, detailIndex) => <p key={detailIndex}>{detail}</p>)}</div>
+                          {offer.price && <strong>{new Intl.NumberFormat('en-IN', { style: 'currency', currency: offer.price.currency, maximumFractionDigits: 2 }).format(offer.price.amount)}</strong>}
+                        </article>)}
+                      </>}
+                    </div>}
+                    <h4>{request.service === 'Flights' ? 'Wayline demo flights' : 'Wayline demo inventory'}</h4>
+                    {leg.tripsError && <p role="status">Demo inventory unavailable. {leg.tripsError}</p>}
+                    {!leg.tripsError && leg.trips.length === 0 && <p>No trips with enough seats for this route and date.</p>}
                     {leg.trips.map((trip) => (
                       <div className="result-row" key={trip.id}>
                         <div>

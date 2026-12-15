@@ -35,9 +35,11 @@ TripVerse runs as a Next.js server app so browser requests use a same-origin `/a
 
 Start the Laravel API before searching, for example from the Laravel project directory with `php artisan serve --host=127.0.0.1 --port=8000`. If Laravel runs in a container or on another host, set `LARAVEL_API_ORIGIN` to an address reachable from the Next.js server and restart Next.js.
 
+For local development only, `LARAVEL_API_TOKEN` can supply a server-side fallback Bearer token. Keep it in ignored `.env.local`, never a `NEXT_PUBLIC_*` variable. The fallback is disabled in production. Anyone using the same local development server shares that token's API identity, so do not expose the dev server to other users. Logout disables the fallback in that browser until the next sign-in.
+
 All 15 Laravel endpoints in the supplied frontend guide have UI/client mappings. The endpoint-by-endpoint request and response contract, test status, environment settings, mock endpoints, and future backend requirements are in the [backend integration matrix](docs/BACKEND_INTEGRATION_MATRIX.md).
 
-The homepage demo flight, train, and bus searches and My bookings use Wayline inventory. The bookings page also supports accounts, reservation management, external FlightAPI comparisons, RailCore train schedules, and Google Routes directions. These searches remain separate from bookable Wayline inventory.
+Homepage flight search shows two separate result groups. FlightAPI prices are search-only and use airport codes. Wayline demo flights use city values and can be reserved. The homepage train and bus searches and My bookings use Wayline inventory. The bookings page also supports accounts, reservation management, FlightAPI comparisons, RailCore train schedules, and Google Routes directions.
 
 The separate Flight checkout demo reads `server/tripverse-flight-api.json`. Set `MOCK_API=true` in development to enable its mock endpoint adapter. Mock seats, checkout, payments, confirmations, tickets, cancellations and refunds are demonstrations. Mock payment simulation is disabled in production. The contract webhook remains server-only. The in-memory mock adapter is for development use.
 
@@ -70,3 +72,4 @@ For hosted integrations, deploy the gateway behind HTTPS with authentication and
 ### Automated checks
 
 Run `npm run lint`, `npm run typecheck`, `npm run build`, and `npm test`. Install Chromium with `npx playwright install chromium` if needed. The Playwright suite checks responsive layouts, provider-search flows, reservations, and the same-origin session proxy. Run `npm run test:performance` separately against a running Node.js build. Measure field INP with production traffic.
+\n\n## Flight results and Explore update\nSee [integration matrix and setup](docs/FLIGHT_UI_INTEGRATION.md).\n

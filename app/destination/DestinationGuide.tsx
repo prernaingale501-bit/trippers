@@ -10,15 +10,35 @@ import {
   type DestinationDetails,
   type DestinationPhoto,
 } from '../../lib/destination-guide';
+import { fetchDestination, slugForName, type Destination } from '../../lib/explore';
 import { cities, destinationGuidePath } from '../../lib/travel';
 
 export default function DestinationGuide() {
   const query = useSearchParams();
   const name = (query.get('city') ?? '').trim().slice(0, 100);
-  return <PhotoGallery key={name} name={name} />;
+  const slug = query.get('slug') || slugForName(name);
+  return <DestinationLoader key={slug} slug={slug} />;
 }
 
-function PhotoGallery({ name }: { name: string }) {
+function DestinationLoader({ slug }: { slug: string }) {
+  const [destination, setDestination] = useState<Destination>();
+  const [error, setError] = useState('');
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    if (!slug) return;
+    let active = true;
+    fetchDestination(slug).then(d => { if (active) setDestination(d); }, e => {
+      if (active) setError(e instanceof Error ? e.message : 'Destination unavailable.');
+    });
+    return () => { active = false; };
+  }, [slug, attempt]);
+  if (destination) return <PhotoGallery name={destination.name} destination={destination} />;
+  return <main className="destination-guide"><header className="guide-header"><div className="wrap"><Link href="/explore/" className="guide-back"><ArrowLeft size={16}/> Explore destinations</Link></div></header><div className="wrap guide-content">
+    {!slug ? <p>Choose a destination from Explore.</p> : error ? <div role="alert"><p>{error}</p><button className="secondary" onClick={() => { setError(''); setAttempt(a => a + 1); }}>Try again</button></div> : <p role="status">Loading destination…</p>}
+  </div></main>;
+}
+
+function PhotoGallery({ name, destination }: { name: string; destination: Destination }) {
   const [photos, setPhotos] = useState<DestinationPhoto[]>();
   const [details, setDetails] = useState<DestinationDetails>();
   const [failed, setFailed] = useState(false);
@@ -75,12 +95,15 @@ function PhotoGallery({ name }: { name: string }) {
         {name && (
           <nav className="destination-nav" aria-label="Destination sections">
             <a href="#destination-photos">Photos</a>
-            {details?.overview && <a href="#destination-overview">Overview</a>}
+            {(destination.full_description || destination.description || destination.short_description) && <a href="#destination-overview">Overview</a>}
             {!!details?.places.length && <a href="#destination-activities">Things to do</a>}
             {!!nearby?.length && <a href="#destination-nearby">Nearby places</a>}
           </nav>
         )}
         <div id="destination-photos" className="destination-section">
+        {destination.cover_image_url && <div className="destination-gallery" data-featured={1}><figure><img src={destination.cover_image_url} alt={name} onError={e => { e.currentTarget.style.display = 'none'; }} /></figure></div>}
+        <p>{[destination.city, destination.state, destination.country].filter(Boolean).join(' · ')}</p>
+        {destination.best_time_to_visit && <p>Best time to visit: {destination.best_time_to_visit}</p>}
         {!name && <p className="guide-status">Choose a destination from the homepage.</p>}
         {name && !failed && !photos && <p className="guide-status" role="status">Loading photos…</p>}
         {failed && (
@@ -114,11 +137,10 @@ function PhotoGallery({ name }: { name: string }) {
           </div>
         )}
         </div>
-        {details?.overview && (
+        {(destination.full_description || destination.description || destination.short_description) && (
           <section className="destination-section destination-copy" id="destination-overview">
             <h2>About {name}</h2>
-            <p>{details.overview}</p>
-            <small>Text from Wikipedia contributors · CC BY-SA 4.0</small>
+            <p>{destination.full_description || destination.description || destination.short_description}</p>
           </section>
         )}
         {!!details?.places.length && (

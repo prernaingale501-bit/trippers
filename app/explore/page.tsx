@@ -1,0 +1,4 @@
+import Link from 'next/link';
+import { Compass, ArrowLeft } from 'lucide-react';
+import ExploreDestinations from '../components/ExploreDestinations';
+export default function ExplorePage(){return <main className="destination-guide explore-v2"><header className="guide-header"><div className="wrap"><Link href="/" className="guide-brand"><Compass size={23}/> TripVerse</Link><Link href="/" className="guide-back"><ArrowLeft size={16}/> Back to home</Link></div></header><section className="wrap explore-hero"><p className="eyebrow">THE WORLD IS WAITING</p><h1>Find your next<br/> extraordinary escape.</h1><p>Discover cities, coastlines and cultures. Find inspiration for your next journey.</p></section><section className="wrap editorial trending"><div className="section-heading"><div><p className="eyebrow">DESTINATION COLLECTION</p><h2>Explore all destinations</h2></div></div><ExploreDestinations /></section></main>}

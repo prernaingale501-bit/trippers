@@ -3,12 +3,13 @@ import type { NextRequest } from 'next/server';
 import { handleFlightMock } from '../../../../server/flight-mock';
 
 const cookieName = 'tripverse_session';
+const localAuthDisabledCookie = 'tripverse_local_auth_disabled';
 const backendOrigin = (process.env.LARAVEL_API_ORIGIN || 'http://127.0.0.1:8000')
   .replace(/\/$/, '');
 
 async function handle(request: NextRequest) {
   const parts = (await request.nextUrl.pathname.split('/api/v1/')[1]?.split('/') ?? []).filter(Boolean);
-  const path = parts.map(encodeURIComponent).join('/');
+  const path = parts.map(part => encodeURIComponent(decodeURIComponent(part))).join('/');
   if (request.headers.get('x-tripverse-adapter') === 'flight-mock') {
     if (process.env.MOCK_API !== 'true' || process.env.NODE_ENV === 'production') {
       return Response.json({ data: null, error: { code: 'MOCK_DISABLED', message: 'Mock flight checkout is disabled.', details: {} } }, { status: 404 });
@@ -31,9 +32,27 @@ async function handle(request: NextRequest) {
   }
 
   const cookieStore = await cookies();
+  const sessionToken = cookieStore.get(cookieName)?.value;
+  const localToken = process.env.NODE_ENV !== 'production'
+    && cookieStore.get(localAuthDisabledCookie)?.value !== '1'
+    ? process.env.LARAVEL_API_TOKEN
+    : undefined;
+  const token = sessionToken ?? localToken;
+
+  if (path === 'logout' && !sessionToken) {
+    cookieStore.delete(cookieName);
+    cookieStore.set(localAuthDisabledCookie, '1', {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/',
+      maxAge: 86_400,
+    });
+    return new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
+  }
+
   const headers = new Headers({ Accept: 'application/json' });
-  const token = cookieStore.get(cookieName)?.value;
-  if (token) headers.set('Authorization', `Bearer ${token}`);
+  if (token && path !== 'login' && path !== 'register') headers.set('Authorization', `Bearer ${token}`);
   const contentType = request.headers.get('content-type');
   if (contentType) headers.set('Content-Type', contentType);
   for (const name of ['idempotency-key', 'if-none-match']) {
@@ -75,6 +94,7 @@ async function handle(request: NextRequest) {
         path: '/',
         expires: data.expires_at ? new Date(data.expires_at) : new Date(Date.now() + 86_400_000),
       });
+      session.delete(localAuthDisabledCookie);
     }
     if (data && typeof data === 'object') {
       delete data.token;
@@ -92,6 +112,15 @@ async function handle(request: NextRequest) {
   if (upstream.status === 401 && token) {
     const session = await cookies();
     session.delete(cookieName);
+    if (process.env.LARAVEL_API_TOKEN && process.env.NODE_ENV !== 'production') {
+      session.set(localAuthDisabledCookie, '1', {
+        httpOnly: true,
+        secure: false,
+        sameSite: 'lax',
+        path: '/',
+        maxAge: 86_400,
+      });
+    }
   }
 
   const data = upstream.status === 204 ? null : await upstream.arrayBuffer();

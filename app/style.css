@@ -1632,6 +1632,19 @@ h3 {
   font-size: 13px;
   color: var(--muted);
 }
+.flightapi-results {
+  margin: 14px 0 20px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--paper) 78%, transparent);
+}
+.flightapi-results h4 {
+  margin: 0 0 6px;
+}
+.flightapi-results > .result-row {
+  background: var(--paper);
+}
 .result-price {
   display: flex;
   align-items: center;
@@ -2357,3 +2370,5 @@ h3 {
   text-transform: capitalize;
   margin-top: 0.9rem;
 }
+
+.explore-v2 .explore-hero{margin-block:2rem 3rem;padding:clamp(2rem,7vw,6rem);border-radius:28px;background:linear-gradient(120deg,#0b3546,#197e83);color:#fff}.explore-hero h1{font-size:clamp(2.7rem,7vw,6rem);line-height:1.03;letter-spacing:-.05em;margin:1rem 0}.explore-hero p{max-width:600px}.explore-tools{display:flex;align-items:end;gap:1rem;flex-wrap:wrap;margin:1.5rem 0}.explore-tools label{display:grid;gap:.4rem;flex:1;min-width:200px}.explore-tools input{padding:.8rem;border:1px solid #aabdc3;border-radius:12px;background:white;color:#173743}.explore-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:1.2rem}.explore-grid .photo-card{position:relative;min-height:350px;overflow:hidden;border-radius:20px;background:#183e4c;color:white;display:block}.explore-grid .photo-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.explore-grid .photo-text{position:absolute;bottom:1.4rem;left:1.4rem;right:3rem;display:grid;gap:.4rem}.explore-grid .photo-text strong{font-size:1.8rem}.explore-grid .photo-description{display:block}.explore-grid .card-shade{position:absolute;inset:0;background:linear-gradient(transparent 20%,rgba(0,20,30,.88))}.explore-grid .photo-tag{position:absolute;top:1rem;left:1rem}.explore-grid .photo-arrow{position:absolute;bottom:1rem;right:1rem}

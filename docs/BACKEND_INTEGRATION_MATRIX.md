@@ -5,13 +5,14 @@
 | Setting | Purpose |
 | --- | --- |
 | `LARAVEL_API_ORIGIN` | Server-only Laravel origin, defaults to `http://127.0.0.1:8000`. The proxy appends `/api/v1`. |
+| `LARAVEL_API_TOKEN` | Optional local-development Bearer-token fallback. Loaded only outside production, sent only by the server, and disabled in the browser after logout or an expired-token response. Never set it as a `NEXT_PUBLIC_*` variable. |
 | `MOCK_API` | Set to `true` only for development flight checkout mocks. The server disables simulated payments when `NODE_ENV=production`. |
 | `NEXT_PUBLIC_BASE_PATH` | Existing Next.js production prefix `/trippers`; the API client includes it for same-origin requests. |
 | `NEXT_PUBLIC_WEATHER_ENDPOINT` | Existing weather integration. |
 | `NEXT_PUBLIC_ITINERARY_ENDPOINT` | Existing itinerary integration. |
 | `NEXT_PUBLIC_SEARCH_ENDPOINT` | Existing optional search adapter. |
 
-The browser calls `/api/v1/*` on TripVerse. The Next.js route handler forwards Laravel requests server-side, puts the bearer token into an HttpOnly, Secure-in-production, SameSite=Lax cookie after login, and does not return the token to browser JavaScript. Logout accepts Laravel's empty 204 response and clears the cookie. The browser client handles 401, 404, 409, 422, 429, 502, 503, and 504 responses and retains `Retry-After`.
+The browser calls `/api/v1/*` on TripVerse. The Next.js route handler forwards Laravel requests server-side, puts the bearer token into an HttpOnly, Secure-in-production, SameSite=Lax cookie after login, and does not return the token to browser JavaScript. The optional local token fallback shares one account identity among users of that local development server. Production ignores that fallback. Logout accepts Laravel's empty 204 response and clears the cookie. The browser client handles 401, 404, 409, 422, 429, 502, 503, and 504 responses and retains `Retry-After`.
 
 ## Laravel customer endpoints
 
@@ -50,7 +51,7 @@ All URLs in this table are relative to `/api/v1`. UI code uses normalized `Trip`
 | `GET /bookings` | My bookings pagination | Integrated, proxy configured. Live test blocked. |
 | `GET /bookings/{id}` | Booking details use UUID | Integrated, proxy configured. Live test blocked. |
 | `DELETE /bookings/{id}` | Confirmed cancellation uses UUID | Integrated, proxy configured. Live test blocked. |
-| `POST /flights/offers` | Provider comparison form sends uppercase IATA codes, date, adults | Integrated, search-only. Live test blocked. |
+| `POST /flights/offers` | Homepage and provider comparison forms send uppercase IATA codes, date, and adult count | Integrated, search-only and shown separately from bookable demo inventory. Live test blocked because Laravel was unavailable. |
 | `POST /trains/search` | Provider comparison form sends station codes, date, quota, match | Integrated, search-only. Live test blocked. |
 | `GET /transit/cities` | Populate Google Routes city inputs | Integrated, proxy configured. Live test blocked. |
 | `POST /transit/search` | Transit form sends mode, exact backend cities, date and IST time | Integrated, search-only. Live test blocked. |
