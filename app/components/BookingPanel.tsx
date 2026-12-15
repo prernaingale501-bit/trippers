@@ -21,7 +21,6 @@ import {
   type Service,
 } from '../../lib/travel';
 
-const fares = ['Regular', 'Student', 'Senior citizen', 'Armed forces'];
 type Props = {
   service: Service;
   data: Booking;
@@ -190,7 +189,7 @@ export function BookingPanel({
                   service === 'Cabs'
                     ? 'Pick-up'
                     : service === 'Trains'
-                      ? 'Departure station'
+                      ? 'Departure city'
                       : 'From',
                   'from',
                   locations,
@@ -210,7 +209,7 @@ export function BookingPanel({
                   service === 'Cabs'
                     ? 'Drop-off'
                     : service === 'Trains'
-                      ? 'Arrival station'
+                      ? 'Arrival city'
                       : 'To',
                   'to',
                   locations,
@@ -230,30 +229,8 @@ export function BookingPanel({
           {flight &&
             type === 'Round trip' &&
             date('Return', 'return', data.departure)}
-          {flight && (
-            <>
-              {guests()}
-              {select('Cabin class', 'cabin', [
-                'Economy',
-                'Premium economy',
-                'Business',
-                'First',
-              ])}
-            </>
-          )}
-          {service === 'Trains' && (
-            <>
-              {select('Travel class', 'trainClass', [
-                'AC Chair Car',
-                'Sleeper',
-                'AC 3 Tier',
-                'AC 2 Tier',
-                'First AC',
-              ])}
-              {guests('Passengers')}
-            </>
-          )}
-          {service === 'Buses' && guests('Passengers')}
+          {flight && guests('Travellers', 'travellers', 6)}
+          {(service === 'Trains' || service === 'Buses') && guests('Passengers', 'travellers', 6)}
           {service === 'Cabs' && (
             <>
               <label className="field">
@@ -337,21 +314,7 @@ export function BookingPanel({
             {date('Second departure date', 'departure2', data.departure)}
           </div>
         )}
-        {flight && (
-          <div className="fare">
-            <span>Special fares</span>
-            {fares.map((fare) => (
-              <button
-                key={fare}
-                type="button"
-                aria-pressed={(data.fare || 'Regular') === fare}
-                onClick={() => set({ fare })}
-              >
-                {fare}
-              </button>
-            ))}
-          </div>
-        )}
+
         {service === 'Hotels' && (
           <div className="fields extra">
             {select('Room type', 'roomType', [

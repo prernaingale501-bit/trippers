@@ -1,0 +1,4993 @@
+{
+  "contractVersion": "1.0.0",
+  "basePath": "/api/v1",
+  "mockOnly": true,
+  "conventions": {
+    "money": "Integer minor units (paise for INR)",
+    "timestamps": "ISO 8601 with offset or UTC",
+    "auth": "Bearer token or agreed secure session cookie",
+    "idempotency": "Idempotency-Key header on payment, confirm, cancel and refund writes",
+    "envelope": "data and error keys always present"
+  },
+  "fixtures": {
+    "offers": [
+      {
+        "offerId": "offer_001",
+        "provider": "MOCK",
+        "expiresAt": "2026-12-25T05:00:00Z",
+        "segments": [
+          {
+            "segmentId": "seg1",
+            "flightNumber": "6E 204",
+            "airline": "IndiGo",
+            "origin": "BOM",
+            "destination": "DEL",
+            "departure": "2026-12-25T06:00:00+05:30",
+            "arrival": "2026-12-25T08:15:00+05:30",
+            "aircraft": "A320",
+            "durationMinutes": 135
+          }
+        ],
+        "cabin": "ECONOMY",
+        "availableSeats": 9,
+        "baggage": {
+          "checkedKg": 15,
+          "cabinKg": 7
+        },
+        "price": {
+          "base": 380000,
+          "tax": 69900,
+          "total": 449900,
+          "currency": "INR"
+        }
+      }
+    ],
+    "seatMaps": {
+      "seg1": [
+        {
+          "number": "1A",
+          "row": 1,
+          "column": "A",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_1A"
+        },
+        {
+          "number": "1B",
+          "row": 1,
+          "column": "B",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_1B"
+        },
+        {
+          "number": "1C",
+          "row": 1,
+          "column": "C",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_1C"
+        },
+        {
+          "number": "1D",
+          "row": 1,
+          "column": "D",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_1D"
+        },
+        {
+          "number": "1E",
+          "row": 1,
+          "column": "E",
+          "type": "MIDDLE",
+          "status": "OCCUPIED",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_1E"
+        },
+        {
+          "number": "1F",
+          "row": 1,
+          "column": "F",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_1F"
+        },
+        {
+          "number": "2A",
+          "row": 2,
+          "column": "A",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_2A"
+        },
+        {
+          "number": "2B",
+          "row": 2,
+          "column": "B",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_2B"
+        },
+        {
+          "number": "2C",
+          "row": 2,
+          "column": "C",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_2C"
+        },
+        {
+          "number": "2D",
+          "row": 2,
+          "column": "D",
+          "type": "AISLE",
+          "status": "OCCUPIED",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_2D"
+        },
+        {
+          "number": "2E",
+          "row": 2,
+          "column": "E",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_2E"
+        },
+        {
+          "number": "2F",
+          "row": 2,
+          "column": "F",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_2F"
+        },
+        {
+          "number": "3A",
+          "row": 3,
+          "column": "A",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_3A"
+        },
+        {
+          "number": "3B",
+          "row": 3,
+          "column": "B",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_3B"
+        },
+        {
+          "number": "3C",
+          "row": 3,
+          "column": "C",
+          "type": "AISLE",
+          "status": "OCCUPIED",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_3C"
+        },
+        {
+          "number": "3D",
+          "row": 3,
+          "column": "D",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_3D"
+        },
+        {
+          "number": "3E",
+          "row": 3,
+          "column": "E",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_3E"
+        },
+        {
+          "number": "3F",
+          "row": 3,
+          "column": "F",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_3F"
+        },
+        {
+          "number": "4A",
+          "row": 4,
+          "column": "A",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_4A"
+        },
+        {
+          "number": "4B",
+          "row": 4,
+          "column": "B",
+          "type": "MIDDLE",
+          "status": "OCCUPIED",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_4B"
+        },
+        {
+          "number": "4C",
+          "row": 4,
+          "column": "C",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_4C"
+        },
+        {
+          "number": "4D",
+          "row": 4,
+          "column": "D",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_4D"
+        },
+        {
+          "number": "4E",
+          "row": 4,
+          "column": "E",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_4E"
+        },
+        {
+          "number": "4F",
+          "row": 4,
+          "column": "F",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_4F"
+        },
+        {
+          "number": "5A",
+          "row": 5,
+          "column": "A",
+          "type": "WINDOW",
+          "status": "OCCUPIED",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_5A"
+        },
+        {
+          "number": "5B",
+          "row": 5,
+          "column": "B",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_5B"
+        },
+        {
+          "number": "5C",
+          "row": 5,
+          "column": "C",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_5C"
+        },
+        {
+          "number": "5D",
+          "row": 5,
+          "column": "D",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_5D"
+        },
+        {
+          "number": "5E",
+          "row": 5,
+          "column": "E",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_5E"
+        },
+        {
+          "number": "5F",
+          "row": 5,
+          "column": "F",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_5F"
+        },
+        {
+          "number": "6A",
+          "row": 6,
+          "column": "A",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_6A"
+        },
+        {
+          "number": "6B",
+          "row": 6,
+          "column": "B",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_6B"
+        },
+        {
+          "number": "6C",
+          "row": 6,
+          "column": "C",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_6C"
+        },
+        {
+          "number": "6D",
+          "row": 6,
+          "column": "D",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_6D"
+        },
+        {
+          "number": "6E",
+          "row": 6,
+          "column": "E",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_6E"
+        },
+        {
+          "number": "6F",
+          "row": 6,
+          "column": "F",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_6F"
+        },
+        {
+          "number": "7A",
+          "row": 7,
+          "column": "A",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_7A"
+        },
+        {
+          "number": "7B",
+          "row": 7,
+          "column": "B",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_7B"
+        },
+        {
+          "number": "7C",
+          "row": 7,
+          "column": "C",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_7C"
+        },
+        {
+          "number": "7D",
+          "row": 7,
+          "column": "D",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_7D"
+        },
+        {
+          "number": "7E",
+          "row": 7,
+          "column": "E",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_7E"
+        },
+        {
+          "number": "7F",
+          "row": 7,
+          "column": "F",
+          "type": "WINDOW",
+          "status": "OCCUPIED",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_7F"
+        },
+        {
+          "number": "8A",
+          "row": 8,
+          "column": "A",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_8A"
+        },
+        {
+          "number": "8B",
+          "row": 8,
+          "column": "B",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_8B"
+        },
+        {
+          "number": "8C",
+          "row": 8,
+          "column": "C",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_8C"
+        },
+        {
+          "number": "8D",
+          "row": 8,
+          "column": "D",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_8D"
+        },
+        {
+          "number": "8E",
+          "row": 8,
+          "column": "E",
+          "type": "MIDDLE",
+          "status": "OCCUPIED",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_8E"
+        },
+        {
+          "number": "8F",
+          "row": 8,
+          "column": "F",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_8F"
+        },
+        {
+          "number": "9A",
+          "row": 9,
+          "column": "A",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_9A"
+        },
+        {
+          "number": "9B",
+          "row": 9,
+          "column": "B",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_9B"
+        },
+        {
+          "number": "9C",
+          "row": 9,
+          "column": "C",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_9C"
+        },
+        {
+          "number": "9D",
+          "row": 9,
+          "column": "D",
+          "type": "AISLE",
+          "status": "OCCUPIED",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_9D"
+        },
+        {
+          "number": "9E",
+          "row": 9,
+          "column": "E",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_9E"
+        },
+        {
+          "number": "9F",
+          "row": 9,
+          "column": "F",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_9F"
+        },
+        {
+          "number": "10A",
+          "row": 10,
+          "column": "A",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_10A"
+        },
+        {
+          "number": "10B",
+          "row": 10,
+          "column": "B",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_10B"
+        },
+        {
+          "number": "10C",
+          "row": 10,
+          "column": "C",
+          "type": "AISLE",
+          "status": "OCCUPIED",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_10C"
+        },
+        {
+          "number": "10D",
+          "row": 10,
+          "column": "D",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_10D"
+        },
+        {
+          "number": "10E",
+          "row": 10,
+          "column": "E",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_10E"
+        },
+        {
+          "number": "10F",
+          "row": 10,
+          "column": "F",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_10F"
+        },
+        {
+          "number": "11A",
+          "row": 11,
+          "column": "A",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_11A"
+        },
+        {
+          "number": "11B",
+          "row": 11,
+          "column": "B",
+          "type": "MIDDLE",
+          "status": "OCCUPIED",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_11B"
+        },
+        {
+          "number": "11C",
+          "row": 11,
+          "column": "C",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_11C"
+        },
+        {
+          "number": "11D",
+          "row": 11,
+          "column": "D",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_11D"
+        },
+        {
+          "number": "11E",
+          "row": 11,
+          "column": "E",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_11E"
+        },
+        {
+          "number": "11F",
+          "row": 11,
+          "column": "F",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_11F"
+        },
+        {
+          "number": "12A",
+          "row": 12,
+          "column": "A",
+          "type": "WINDOW",
+          "status": "OCCUPIED",
+          "price": 95000,
+          "currency": "INR",
+          "exitRow": true,
+          "seatOfferId": "seat_seg1_12A"
+        },
+        {
+          "number": "12B",
+          "row": 12,
+          "column": "B",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 95000,
+          "currency": "INR",
+          "exitRow": true,
+          "seatOfferId": "seat_seg1_12B"
+        },
+        {
+          "number": "12C",
+          "row": 12,
+          "column": "C",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 95000,
+          "currency": "INR",
+          "exitRow": true,
+          "seatOfferId": "seat_seg1_12C"
+        },
+        {
+          "number": "12D",
+          "row": 12,
+          "column": "D",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 95000,
+          "currency": "INR",
+          "exitRow": true,
+          "seatOfferId": "seat_seg1_12D"
+        },
+        {
+          "number": "12E",
+          "row": 12,
+          "column": "E",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 95000,
+          "currency": "INR",
+          "exitRow": true,
+          "seatOfferId": "seat_seg1_12E"
+        },
+        {
+          "number": "12F",
+          "row": 12,
+          "column": "F",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 95000,
+          "currency": "INR",
+          "exitRow": true,
+          "seatOfferId": "seat_seg1_12F"
+        },
+        {
+          "number": "13A",
+          "row": 13,
+          "column": "A",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 95000,
+          "currency": "INR",
+          "exitRow": true,
+          "seatOfferId": "seat_seg1_13A"
+        },
+        {
+          "number": "13B",
+          "row": 13,
+          "column": "B",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 95000,
+          "currency": "INR",
+          "exitRow": true,
+          "seatOfferId": "seat_seg1_13B"
+        },
+        {
+          "number": "13C",
+          "row": 13,
+          "column": "C",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 95000,
+          "currency": "INR",
+          "exitRow": true,
+          "seatOfferId": "seat_seg1_13C"
+        },
+        {
+          "number": "13D",
+          "row": 13,
+          "column": "D",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 95000,
+          "currency": "INR",
+          "exitRow": true,
+          "seatOfferId": "seat_seg1_13D"
+        },
+        {
+          "number": "13E",
+          "row": 13,
+          "column": "E",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 95000,
+          "currency": "INR",
+          "exitRow": true,
+          "seatOfferId": "seat_seg1_13E"
+        },
+        {
+          "number": "13F",
+          "row": 13,
+          "column": "F",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 95000,
+          "currency": "INR",
+          "exitRow": true,
+          "seatOfferId": "seat_seg1_13F"
+        },
+        {
+          "number": "14A",
+          "row": 14,
+          "column": "A",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_14A"
+        },
+        {
+          "number": "14B",
+          "row": 14,
+          "column": "B",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_14B"
+        },
+        {
+          "number": "14C",
+          "row": 14,
+          "column": "C",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_14C"
+        },
+        {
+          "number": "14D",
+          "row": 14,
+          "column": "D",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_14D"
+        },
+        {
+          "number": "14E",
+          "row": 14,
+          "column": "E",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_14E"
+        },
+        {
+          "number": "14F",
+          "row": 14,
+          "column": "F",
+          "type": "WINDOW",
+          "status": "OCCUPIED",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_14F"
+        },
+        {
+          "number": "15A",
+          "row": 15,
+          "column": "A",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_15A"
+        },
+        {
+          "number": "15B",
+          "row": 15,
+          "column": "B",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_15B"
+        },
+        {
+          "number": "15C",
+          "row": 15,
+          "column": "C",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_15C"
+        },
+        {
+          "number": "15D",
+          "row": 15,
+          "column": "D",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_15D"
+        },
+        {
+          "number": "15E",
+          "row": 15,
+          "column": "E",
+          "type": "MIDDLE",
+          "status": "OCCUPIED",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_15E"
+        },
+        {
+          "number": "15F",
+          "row": 15,
+          "column": "F",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_15F"
+        },
+        {
+          "number": "16A",
+          "row": 16,
+          "column": "A",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_16A"
+        },
+        {
+          "number": "16B",
+          "row": 16,
+          "column": "B",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_16B"
+        },
+        {
+          "number": "16C",
+          "row": 16,
+          "column": "C",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_16C"
+        },
+        {
+          "number": "16D",
+          "row": 16,
+          "column": "D",
+          "type": "AISLE",
+          "status": "OCCUPIED",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_16D"
+        },
+        {
+          "number": "16E",
+          "row": 16,
+          "column": "E",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_16E"
+        },
+        {
+          "number": "16F",
+          "row": 16,
+          "column": "F",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_16F"
+        },
+        {
+          "number": "17A",
+          "row": 17,
+          "column": "A",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_17A"
+        },
+        {
+          "number": "17B",
+          "row": 17,
+          "column": "B",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_17B"
+        },
+        {
+          "number": "17C",
+          "row": 17,
+          "column": "C",
+          "type": "AISLE",
+          "status": "OCCUPIED",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_17C"
+        },
+        {
+          "number": "17D",
+          "row": 17,
+          "column": "D",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_17D"
+        },
+        {
+          "number": "17E",
+          "row": 17,
+          "column": "E",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_17E"
+        },
+        {
+          "number": "17F",
+          "row": 17,
+          "column": "F",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_17F"
+        },
+        {
+          "number": "18A",
+          "row": 18,
+          "column": "A",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_18A"
+        },
+        {
+          "number": "18B",
+          "row": 18,
+          "column": "B",
+          "type": "MIDDLE",
+          "status": "OCCUPIED",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_18B"
+        },
+        {
+          "number": "18C",
+          "row": 18,
+          "column": "C",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_18C"
+        },
+        {
+          "number": "18D",
+          "row": 18,
+          "column": "D",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_18D"
+        },
+        {
+          "number": "18E",
+          "row": 18,
+          "column": "E",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_18E"
+        },
+        {
+          "number": "18F",
+          "row": 18,
+          "column": "F",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_18F"
+        },
+        {
+          "number": "19A",
+          "row": 19,
+          "column": "A",
+          "type": "WINDOW",
+          "status": "OCCUPIED",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_19A"
+        },
+        {
+          "number": "19B",
+          "row": 19,
+          "column": "B",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_19B"
+        },
+        {
+          "number": "19C",
+          "row": 19,
+          "column": "C",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_19C"
+        },
+        {
+          "number": "19D",
+          "row": 19,
+          "column": "D",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_19D"
+        },
+        {
+          "number": "19E",
+          "row": 19,
+          "column": "E",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_19E"
+        },
+        {
+          "number": "19F",
+          "row": 19,
+          "column": "F",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_19F"
+        },
+        {
+          "number": "20A",
+          "row": 20,
+          "column": "A",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_20A"
+        },
+        {
+          "number": "20B",
+          "row": 20,
+          "column": "B",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_20B"
+        },
+        {
+          "number": "20C",
+          "row": 20,
+          "column": "C",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_20C"
+        },
+        {
+          "number": "20D",
+          "row": 20,
+          "column": "D",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_20D"
+        },
+        {
+          "number": "20E",
+          "row": 20,
+          "column": "E",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_20E"
+        },
+        {
+          "number": "20F",
+          "row": 20,
+          "column": "F",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_20F"
+        },
+        {
+          "number": "21A",
+          "row": 21,
+          "column": "A",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_21A"
+        },
+        {
+          "number": "21B",
+          "row": 21,
+          "column": "B",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_21B"
+        },
+        {
+          "number": "21C",
+          "row": 21,
+          "column": "C",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_21C"
+        },
+        {
+          "number": "21D",
+          "row": 21,
+          "column": "D",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_21D"
+        },
+        {
+          "number": "21E",
+          "row": 21,
+          "column": "E",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_21E"
+        },
+        {
+          "number": "21F",
+          "row": 21,
+          "column": "F",
+          "type": "WINDOW",
+          "status": "OCCUPIED",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_21F"
+        },
+        {
+          "number": "22A",
+          "row": 22,
+          "column": "A",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_22A"
+        },
+        {
+          "number": "22B",
+          "row": 22,
+          "column": "B",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_22B"
+        },
+        {
+          "number": "22C",
+          "row": 22,
+          "column": "C",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_22C"
+        },
+        {
+          "number": "22D",
+          "row": 22,
+          "column": "D",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_22D"
+        },
+        {
+          "number": "22E",
+          "row": 22,
+          "column": "E",
+          "type": "MIDDLE",
+          "status": "OCCUPIED",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_22E"
+        },
+        {
+          "number": "22F",
+          "row": 22,
+          "column": "F",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_22F"
+        },
+        {
+          "number": "23A",
+          "row": 23,
+          "column": "A",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_23A"
+        },
+        {
+          "number": "23B",
+          "row": 23,
+          "column": "B",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_23B"
+        },
+        {
+          "number": "23C",
+          "row": 23,
+          "column": "C",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_23C"
+        },
+        {
+          "number": "23D",
+          "row": 23,
+          "column": "D",
+          "type": "AISLE",
+          "status": "OCCUPIED",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_23D"
+        },
+        {
+          "number": "23E",
+          "row": 23,
+          "column": "E",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_23E"
+        },
+        {
+          "number": "23F",
+          "row": 23,
+          "column": "F",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_23F"
+        },
+        {
+          "number": "24A",
+          "row": 24,
+          "column": "A",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_24A"
+        },
+        {
+          "number": "24B",
+          "row": 24,
+          "column": "B",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_24B"
+        },
+        {
+          "number": "24C",
+          "row": 24,
+          "column": "C",
+          "type": "AISLE",
+          "status": "OCCUPIED",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_24C"
+        },
+        {
+          "number": "24D",
+          "row": 24,
+          "column": "D",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_24D"
+        },
+        {
+          "number": "24E",
+          "row": 24,
+          "column": "E",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_24E"
+        },
+        {
+          "number": "24F",
+          "row": 24,
+          "column": "F",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_24F"
+        },
+        {
+          "number": "25A",
+          "row": 25,
+          "column": "A",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_25A"
+        },
+        {
+          "number": "25B",
+          "row": 25,
+          "column": "B",
+          "type": "MIDDLE",
+          "status": "OCCUPIED",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_25B"
+        },
+        {
+          "number": "25C",
+          "row": 25,
+          "column": "C",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_25C"
+        },
+        {
+          "number": "25D",
+          "row": 25,
+          "column": "D",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_25D"
+        },
+        {
+          "number": "25E",
+          "row": 25,
+          "column": "E",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_25E"
+        },
+        {
+          "number": "25F",
+          "row": 25,
+          "column": "F",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_25F"
+        },
+        {
+          "number": "26A",
+          "row": 26,
+          "column": "A",
+          "type": "WINDOW",
+          "status": "OCCUPIED",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_26A"
+        },
+        {
+          "number": "26B",
+          "row": 26,
+          "column": "B",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_26B"
+        },
+        {
+          "number": "26C",
+          "row": 26,
+          "column": "C",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_26C"
+        },
+        {
+          "number": "26D",
+          "row": 26,
+          "column": "D",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_26D"
+        },
+        {
+          "number": "26E",
+          "row": 26,
+          "column": "E",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_26E"
+        },
+        {
+          "number": "26F",
+          "row": 26,
+          "column": "F",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_26F"
+        },
+        {
+          "number": "27A",
+          "row": 27,
+          "column": "A",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_27A"
+        },
+        {
+          "number": "27B",
+          "row": 27,
+          "column": "B",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_27B"
+        },
+        {
+          "number": "27C",
+          "row": 27,
+          "column": "C",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_27C"
+        },
+        {
+          "number": "27D",
+          "row": 27,
+          "column": "D",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_27D"
+        },
+        {
+          "number": "27E",
+          "row": 27,
+          "column": "E",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_27E"
+        },
+        {
+          "number": "27F",
+          "row": 27,
+          "column": "F",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_27F"
+        },
+        {
+          "number": "28A",
+          "row": 28,
+          "column": "A",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_28A"
+        },
+        {
+          "number": "28B",
+          "row": 28,
+          "column": "B",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_28B"
+        },
+        {
+          "number": "28C",
+          "row": 28,
+          "column": "C",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_28C"
+        },
+        {
+          "number": "28D",
+          "row": 28,
+          "column": "D",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_28D"
+        },
+        {
+          "number": "28E",
+          "row": 28,
+          "column": "E",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_28E"
+        },
+        {
+          "number": "28F",
+          "row": 28,
+          "column": "F",
+          "type": "WINDOW",
+          "status": "OCCUPIED",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_28F"
+        },
+        {
+          "number": "29A",
+          "row": 29,
+          "column": "A",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_29A"
+        },
+        {
+          "number": "29B",
+          "row": 29,
+          "column": "B",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_29B"
+        },
+        {
+          "number": "29C",
+          "row": 29,
+          "column": "C",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_29C"
+        },
+        {
+          "number": "29D",
+          "row": 29,
+          "column": "D",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_29D"
+        },
+        {
+          "number": "29E",
+          "row": 29,
+          "column": "E",
+          "type": "MIDDLE",
+          "status": "OCCUPIED",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_29E"
+        },
+        {
+          "number": "29F",
+          "row": 29,
+          "column": "F",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_29F"
+        },
+        {
+          "number": "30A",
+          "row": 30,
+          "column": "A",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_30A"
+        },
+        {
+          "number": "30B",
+          "row": 30,
+          "column": "B",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_30B"
+        },
+        {
+          "number": "30C",
+          "row": 30,
+          "column": "C",
+          "type": "AISLE",
+          "status": "AVAILABLE",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_30C"
+        },
+        {
+          "number": "30D",
+          "row": 30,
+          "column": "D",
+          "type": "AISLE",
+          "status": "OCCUPIED",
+          "price": 35000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_30D"
+        },
+        {
+          "number": "30E",
+          "row": 30,
+          "column": "E",
+          "type": "MIDDLE",
+          "status": "AVAILABLE",
+          "price": 0,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_30E"
+        },
+        {
+          "number": "30F",
+          "row": 30,
+          "column": "F",
+          "type": "WINDOW",
+          "status": "AVAILABLE",
+          "price": 45000,
+          "currency": "INR",
+          "exitRow": false,
+          "seatOfferId": "seat_seg1_30F"
+        }
+      ]
+    },
+    "session": {
+      "sessionId": "sess1",
+      "offerId": "offer_001",
+      "status": "DRAFT",
+      "expiresAt": "2026-12-25T05:00:00Z"
+    },
+    "booking": {
+      "bookingId": "book1",
+      "sessionId": "sess1",
+      "status": "CONFIRMED",
+      "ticketStatus": "ISSUED",
+      "pnr": "DEMO01",
+      "isMock": true,
+      "price": {
+        "fare": 449900,
+        "seats": 45000,
+        "ancillaries": 0,
+        "fee": 29900,
+        "total": 524800,
+        "currency": "INR"
+      },
+      "passengers": [
+        {
+          "passengerId": "pax1",
+          "type": "ADULT",
+          "firstName": "Demo",
+          "lastName": "Traveller",
+          "dateOfBirth": "1995-01-01"
+        }
+      ],
+      "seats": [
+        {
+          "passengerId": "pax1",
+          "segmentId": "seg1",
+          "seatNumber": "1A",
+          "status": "CONFIRMED"
+        }
+      ]
+    }
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/api/v1/airports/search",
+      "description": "Search airport names, cities and IATA codes",
+      "queryExample": {
+        "q": "Mumbai"
+      },
+      "requestExample": null,
+      "successStatus": 200,
+      "responseExample": {
+        "data": [
+          {
+            "code": "BOM",
+            "city": "Mumbai",
+            "name": "Chhatrapati Shivaji Maharaj International Airport"
+          },
+          {
+            "code": "DEL",
+            "city": "New Delhi",
+            "name": "Indira Gandhi International Airport"
+          }
+        ],
+        "error": null
+      },
+      "errorCodes": [
+        "VALIDATION_ERROR",
+        "UNAUTHORIZED",
+        "INTERNAL_ERROR"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/flights/search",
+      "description": "Search matching offers",
+      "queryExample": {},
+      "requestExample": {
+        "origin": "BOM",
+        "destination": "DEL",
+        "departureDate": "2026-12-25",
+        "returnDate": null,
+        "adults": 1,
+        "children": 0,
+        "infants": 0,
+        "cabin": "ECONOMY",
+        "tripType": "ONE_WAY"
+      },
+      "successStatus": 200,
+      "responseExample": {
+        "data": {
+          "offers": [
+            {
+              "offerId": "offer_001",
+              "provider": "MOCK",
+              "expiresAt": "2026-12-25T05:00:00Z",
+              "segments": [
+                {
+                  "segmentId": "seg1",
+                  "flightNumber": "6E 204",
+                  "airline": "IndiGo",
+                  "origin": "BOM",
+                  "destination": "DEL",
+                  "departure": "2026-12-25T06:00:00+05:30",
+                  "arrival": "2026-12-25T08:15:00+05:30",
+                  "aircraft": "A320",
+                  "durationMinutes": 135
+                }
+              ],
+              "cabin": "ECONOMY",
+              "availableSeats": 9,
+              "baggage": {
+                "checkedKg": 15,
+                "cabinKg": 7
+              },
+              "price": {
+                "base": 380000,
+                "tax": 69900,
+                "total": 449900,
+                "currency": "INR"
+              }
+            }
+          ],
+          "nextCursor": null
+        },
+        "error": null
+      },
+      "errorCodes": [
+        "VALIDATION_ERROR",
+        "UNAUTHORIZED",
+        "INTERNAL_ERROR"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/flights/offers/:offerId",
+      "description": "Retrieve selected offer",
+      "queryExample": {},
+      "requestExample": null,
+      "successStatus": 200,
+      "responseExample": {
+        "data": {
+          "offerId": "offer_001",
+          "provider": "MOCK",
+          "expiresAt": "2026-12-25T05:00:00Z",
+          "segments": [
+            {
+              "segmentId": "seg1",
+              "flightNumber": "6E 204",
+              "airline": "IndiGo",
+              "origin": "BOM",
+              "destination": "DEL",
+              "departure": "2026-12-25T06:00:00+05:30",
+              "arrival": "2026-12-25T08:15:00+05:30",
+              "aircraft": "A320",
+              "durationMinutes": 135
+            }
+          ],
+          "cabin": "ECONOMY",
+          "availableSeats": 9,
+          "baggage": {
+            "checkedKg": 15,
+            "cabinKg": 7
+          },
+          "price": {
+            "base": 380000,
+            "tax": 69900,
+            "total": 449900,
+            "currency": "INR"
+          }
+        },
+        "error": null
+      },
+      "errorCodes": [
+        "VALIDATION_ERROR",
+        "UNAUTHORIZED",
+        "INTERNAL_ERROR"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/flights/reprice",
+      "description": "Revalidate offer; require acceptance of changed price",
+      "queryExample": {},
+      "requestExample": {
+        "offerId": "offer_001"
+      },
+      "successStatus": 200,
+      "responseExample": {
+        "data": {
+          "offer": {
+            "offerId": "offer_001",
+            "provider": "MOCK",
+            "expiresAt": "2026-12-25T05:00:00Z",
+            "segments": [
+              {
+                "segmentId": "seg1",
+                "flightNumber": "6E 204",
+                "airline": "IndiGo",
+                "origin": "BOM",
+                "destination": "DEL",
+                "departure": "2026-12-25T06:00:00+05:30",
+                "arrival": "2026-12-25T08:15:00+05:30",
+                "aircraft": "A320",
+                "durationMinutes": 135
+              }
+            ],
+            "cabin": "ECONOMY",
+            "availableSeats": 9,
+            "baggage": {
+              "checkedKg": 15,
+              "cabinKg": 7
+            },
+            "price": {
+              "base": 380000,
+              "tax": 69900,
+              "total": 449900,
+              "currency": "INR"
+            }
+          },
+          "priceChanged": false
+        },
+        "error": null
+      },
+      "errorCodes": [
+        "OFFER_EXPIRED",
+        "PRICE_CHANGED",
+        "SOLD_OUT"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/flights/offers/:offerId/seat-map",
+      "description": "Return actual cabin layout by segment",
+      "queryExample": {
+        "segmentId": "seg1"
+      },
+      "requestExample": null,
+      "successStatus": 200,
+      "responseExample": {
+        "data": {
+          "segmentId": "seg1",
+          "aircraft": "A320",
+          "columns": [
+            "A",
+            "B",
+            "C",
+            "AISLE",
+            "D",
+            "E",
+            "F"
+          ],
+          "seats": [
+            {
+              "number": "1A",
+              "row": 1,
+              "column": "A",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_1A"
+            },
+            {
+              "number": "1B",
+              "row": 1,
+              "column": "B",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_1B"
+            },
+            {
+              "number": "1C",
+              "row": 1,
+              "column": "C",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_1C"
+            },
+            {
+              "number": "1D",
+              "row": 1,
+              "column": "D",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_1D"
+            },
+            {
+              "number": "1E",
+              "row": 1,
+              "column": "E",
+              "type": "MIDDLE",
+              "status": "OCCUPIED",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_1E"
+            },
+            {
+              "number": "1F",
+              "row": 1,
+              "column": "F",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_1F"
+            },
+            {
+              "number": "2A",
+              "row": 2,
+              "column": "A",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_2A"
+            },
+            {
+              "number": "2B",
+              "row": 2,
+              "column": "B",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_2B"
+            },
+            {
+              "number": "2C",
+              "row": 2,
+              "column": "C",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_2C"
+            },
+            {
+              "number": "2D",
+              "row": 2,
+              "column": "D",
+              "type": "AISLE",
+              "status": "OCCUPIED",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_2D"
+            },
+            {
+              "number": "2E",
+              "row": 2,
+              "column": "E",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_2E"
+            },
+            {
+              "number": "2F",
+              "row": 2,
+              "column": "F",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_2F"
+            },
+            {
+              "number": "3A",
+              "row": 3,
+              "column": "A",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_3A"
+            },
+            {
+              "number": "3B",
+              "row": 3,
+              "column": "B",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_3B"
+            },
+            {
+              "number": "3C",
+              "row": 3,
+              "column": "C",
+              "type": "AISLE",
+              "status": "OCCUPIED",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_3C"
+            },
+            {
+              "number": "3D",
+              "row": 3,
+              "column": "D",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_3D"
+            },
+            {
+              "number": "3E",
+              "row": 3,
+              "column": "E",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_3E"
+            },
+            {
+              "number": "3F",
+              "row": 3,
+              "column": "F",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_3F"
+            },
+            {
+              "number": "4A",
+              "row": 4,
+              "column": "A",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_4A"
+            },
+            {
+              "number": "4B",
+              "row": 4,
+              "column": "B",
+              "type": "MIDDLE",
+              "status": "OCCUPIED",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_4B"
+            },
+            {
+              "number": "4C",
+              "row": 4,
+              "column": "C",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_4C"
+            },
+            {
+              "number": "4D",
+              "row": 4,
+              "column": "D",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_4D"
+            },
+            {
+              "number": "4E",
+              "row": 4,
+              "column": "E",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_4E"
+            },
+            {
+              "number": "4F",
+              "row": 4,
+              "column": "F",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_4F"
+            },
+            {
+              "number": "5A",
+              "row": 5,
+              "column": "A",
+              "type": "WINDOW",
+              "status": "OCCUPIED",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_5A"
+            },
+            {
+              "number": "5B",
+              "row": 5,
+              "column": "B",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_5B"
+            },
+            {
+              "number": "5C",
+              "row": 5,
+              "column": "C",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_5C"
+            },
+            {
+              "number": "5D",
+              "row": 5,
+              "column": "D",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_5D"
+            },
+            {
+              "number": "5E",
+              "row": 5,
+              "column": "E",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_5E"
+            },
+            {
+              "number": "5F",
+              "row": 5,
+              "column": "F",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_5F"
+            },
+            {
+              "number": "6A",
+              "row": 6,
+              "column": "A",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_6A"
+            },
+            {
+              "number": "6B",
+              "row": 6,
+              "column": "B",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_6B"
+            },
+            {
+              "number": "6C",
+              "row": 6,
+              "column": "C",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_6C"
+            },
+            {
+              "number": "6D",
+              "row": 6,
+              "column": "D",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_6D"
+            },
+            {
+              "number": "6E",
+              "row": 6,
+              "column": "E",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_6E"
+            },
+            {
+              "number": "6F",
+              "row": 6,
+              "column": "F",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_6F"
+            },
+            {
+              "number": "7A",
+              "row": 7,
+              "column": "A",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_7A"
+            },
+            {
+              "number": "7B",
+              "row": 7,
+              "column": "B",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_7B"
+            },
+            {
+              "number": "7C",
+              "row": 7,
+              "column": "C",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_7C"
+            },
+            {
+              "number": "7D",
+              "row": 7,
+              "column": "D",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_7D"
+            },
+            {
+              "number": "7E",
+              "row": 7,
+              "column": "E",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_7E"
+            },
+            {
+              "number": "7F",
+              "row": 7,
+              "column": "F",
+              "type": "WINDOW",
+              "status": "OCCUPIED",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_7F"
+            },
+            {
+              "number": "8A",
+              "row": 8,
+              "column": "A",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_8A"
+            },
+            {
+              "number": "8B",
+              "row": 8,
+              "column": "B",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_8B"
+            },
+            {
+              "number": "8C",
+              "row": 8,
+              "column": "C",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_8C"
+            },
+            {
+              "number": "8D",
+              "row": 8,
+              "column": "D",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_8D"
+            },
+            {
+              "number": "8E",
+              "row": 8,
+              "column": "E",
+              "type": "MIDDLE",
+              "status": "OCCUPIED",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_8E"
+            },
+            {
+              "number": "8F",
+              "row": 8,
+              "column": "F",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_8F"
+            },
+            {
+              "number": "9A",
+              "row": 9,
+              "column": "A",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_9A"
+            },
+            {
+              "number": "9B",
+              "row": 9,
+              "column": "B",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_9B"
+            },
+            {
+              "number": "9C",
+              "row": 9,
+              "column": "C",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_9C"
+            },
+            {
+              "number": "9D",
+              "row": 9,
+              "column": "D",
+              "type": "AISLE",
+              "status": "OCCUPIED",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_9D"
+            },
+            {
+              "number": "9E",
+              "row": 9,
+              "column": "E",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_9E"
+            },
+            {
+              "number": "9F",
+              "row": 9,
+              "column": "F",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_9F"
+            },
+            {
+              "number": "10A",
+              "row": 10,
+              "column": "A",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_10A"
+            },
+            {
+              "number": "10B",
+              "row": 10,
+              "column": "B",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_10B"
+            },
+            {
+              "number": "10C",
+              "row": 10,
+              "column": "C",
+              "type": "AISLE",
+              "status": "OCCUPIED",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_10C"
+            },
+            {
+              "number": "10D",
+              "row": 10,
+              "column": "D",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_10D"
+            },
+            {
+              "number": "10E",
+              "row": 10,
+              "column": "E",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_10E"
+            },
+            {
+              "number": "10F",
+              "row": 10,
+              "column": "F",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_10F"
+            },
+            {
+              "number": "11A",
+              "row": 11,
+              "column": "A",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_11A"
+            },
+            {
+              "number": "11B",
+              "row": 11,
+              "column": "B",
+              "type": "MIDDLE",
+              "status": "OCCUPIED",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_11B"
+            },
+            {
+              "number": "11C",
+              "row": 11,
+              "column": "C",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_11C"
+            },
+            {
+              "number": "11D",
+              "row": 11,
+              "column": "D",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_11D"
+            },
+            {
+              "number": "11E",
+              "row": 11,
+              "column": "E",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_11E"
+            },
+            {
+              "number": "11F",
+              "row": 11,
+              "column": "F",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_11F"
+            },
+            {
+              "number": "12A",
+              "row": 12,
+              "column": "A",
+              "type": "WINDOW",
+              "status": "OCCUPIED",
+              "price": 95000,
+              "currency": "INR",
+              "exitRow": true,
+              "seatOfferId": "seat_seg1_12A"
+            },
+            {
+              "number": "12B",
+              "row": 12,
+              "column": "B",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 95000,
+              "currency": "INR",
+              "exitRow": true,
+              "seatOfferId": "seat_seg1_12B"
+            },
+            {
+              "number": "12C",
+              "row": 12,
+              "column": "C",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 95000,
+              "currency": "INR",
+              "exitRow": true,
+              "seatOfferId": "seat_seg1_12C"
+            },
+            {
+              "number": "12D",
+              "row": 12,
+              "column": "D",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 95000,
+              "currency": "INR",
+              "exitRow": true,
+              "seatOfferId": "seat_seg1_12D"
+            },
+            {
+              "number": "12E",
+              "row": 12,
+              "column": "E",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 95000,
+              "currency": "INR",
+              "exitRow": true,
+              "seatOfferId": "seat_seg1_12E"
+            },
+            {
+              "number": "12F",
+              "row": 12,
+              "column": "F",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 95000,
+              "currency": "INR",
+              "exitRow": true,
+              "seatOfferId": "seat_seg1_12F"
+            },
+            {
+              "number": "13A",
+              "row": 13,
+              "column": "A",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 95000,
+              "currency": "INR",
+              "exitRow": true,
+              "seatOfferId": "seat_seg1_13A"
+            },
+            {
+              "number": "13B",
+              "row": 13,
+              "column": "B",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 95000,
+              "currency": "INR",
+              "exitRow": true,
+              "seatOfferId": "seat_seg1_13B"
+            },
+            {
+              "number": "13C",
+              "row": 13,
+              "column": "C",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 95000,
+              "currency": "INR",
+              "exitRow": true,
+              "seatOfferId": "seat_seg1_13C"
+            },
+            {
+              "number": "13D",
+              "row": 13,
+              "column": "D",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 95000,
+              "currency": "INR",
+              "exitRow": true,
+              "seatOfferId": "seat_seg1_13D"
+            },
+            {
+              "number": "13E",
+              "row": 13,
+              "column": "E",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 95000,
+              "currency": "INR",
+              "exitRow": true,
+              "seatOfferId": "seat_seg1_13E"
+            },
+            {
+              "number": "13F",
+              "row": 13,
+              "column": "F",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 95000,
+              "currency": "INR",
+              "exitRow": true,
+              "seatOfferId": "seat_seg1_13F"
+            },
+            {
+              "number": "14A",
+              "row": 14,
+              "column": "A",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_14A"
+            },
+            {
+              "number": "14B",
+              "row": 14,
+              "column": "B",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_14B"
+            },
+            {
+              "number": "14C",
+              "row": 14,
+              "column": "C",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_14C"
+            },
+            {
+              "number": "14D",
+              "row": 14,
+              "column": "D",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_14D"
+            },
+            {
+              "number": "14E",
+              "row": 14,
+              "column": "E",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_14E"
+            },
+            {
+              "number": "14F",
+              "row": 14,
+              "column": "F",
+              "type": "WINDOW",
+              "status": "OCCUPIED",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_14F"
+            },
+            {
+              "number": "15A",
+              "row": 15,
+              "column": "A",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_15A"
+            },
+            {
+              "number": "15B",
+              "row": 15,
+              "column": "B",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_15B"
+            },
+            {
+              "number": "15C",
+              "row": 15,
+              "column": "C",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_15C"
+            },
+            {
+              "number": "15D",
+              "row": 15,
+              "column": "D",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_15D"
+            },
+            {
+              "number": "15E",
+              "row": 15,
+              "column": "E",
+              "type": "MIDDLE",
+              "status": "OCCUPIED",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_15E"
+            },
+            {
+              "number": "15F",
+              "row": 15,
+              "column": "F",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_15F"
+            },
+            {
+              "number": "16A",
+              "row": 16,
+              "column": "A",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_16A"
+            },
+            {
+              "number": "16B",
+              "row": 16,
+              "column": "B",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_16B"
+            },
+            {
+              "number": "16C",
+              "row": 16,
+              "column": "C",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_16C"
+            },
+            {
+              "number": "16D",
+              "row": 16,
+              "column": "D",
+              "type": "AISLE",
+              "status": "OCCUPIED",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_16D"
+            },
+            {
+              "number": "16E",
+              "row": 16,
+              "column": "E",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_16E"
+            },
+            {
+              "number": "16F",
+              "row": 16,
+              "column": "F",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_16F"
+            },
+            {
+              "number": "17A",
+              "row": 17,
+              "column": "A",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_17A"
+            },
+            {
+              "number": "17B",
+              "row": 17,
+              "column": "B",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_17B"
+            },
+            {
+              "number": "17C",
+              "row": 17,
+              "column": "C",
+              "type": "AISLE",
+              "status": "OCCUPIED",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_17C"
+            },
+            {
+              "number": "17D",
+              "row": 17,
+              "column": "D",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_17D"
+            },
+            {
+              "number": "17E",
+              "row": 17,
+              "column": "E",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_17E"
+            },
+            {
+              "number": "17F",
+              "row": 17,
+              "column": "F",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_17F"
+            },
+            {
+              "number": "18A",
+              "row": 18,
+              "column": "A",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_18A"
+            },
+            {
+              "number": "18B",
+              "row": 18,
+              "column": "B",
+              "type": "MIDDLE",
+              "status": "OCCUPIED",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_18B"
+            },
+            {
+              "number": "18C",
+              "row": 18,
+              "column": "C",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_18C"
+            },
+            {
+              "number": "18D",
+              "row": 18,
+              "column": "D",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_18D"
+            },
+            {
+              "number": "18E",
+              "row": 18,
+              "column": "E",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_18E"
+            },
+            {
+              "number": "18F",
+              "row": 18,
+              "column": "F",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_18F"
+            },
+            {
+              "number": "19A",
+              "row": 19,
+              "column": "A",
+              "type": "WINDOW",
+              "status": "OCCUPIED",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_19A"
+            },
+            {
+              "number": "19B",
+              "row": 19,
+              "column": "B",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_19B"
+            },
+            {
+              "number": "19C",
+              "row": 19,
+              "column": "C",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_19C"
+            },
+            {
+              "number": "19D",
+              "row": 19,
+              "column": "D",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_19D"
+            },
+            {
+              "number": "19E",
+              "row": 19,
+              "column": "E",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_19E"
+            },
+            {
+              "number": "19F",
+              "row": 19,
+              "column": "F",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_19F"
+            },
+            {
+              "number": "20A",
+              "row": 20,
+              "column": "A",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_20A"
+            },
+            {
+              "number": "20B",
+              "row": 20,
+              "column": "B",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_20B"
+            },
+            {
+              "number": "20C",
+              "row": 20,
+              "column": "C",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_20C"
+            },
+            {
+              "number": "20D",
+              "row": 20,
+              "column": "D",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_20D"
+            },
+            {
+              "number": "20E",
+              "row": 20,
+              "column": "E",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_20E"
+            },
+            {
+              "number": "20F",
+              "row": 20,
+              "column": "F",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_20F"
+            },
+            {
+              "number": "21A",
+              "row": 21,
+              "column": "A",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_21A"
+            },
+            {
+              "number": "21B",
+              "row": 21,
+              "column": "B",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_21B"
+            },
+            {
+              "number": "21C",
+              "row": 21,
+              "column": "C",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_21C"
+            },
+            {
+              "number": "21D",
+              "row": 21,
+              "column": "D",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_21D"
+            },
+            {
+              "number": "21E",
+              "row": 21,
+              "column": "E",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_21E"
+            },
+            {
+              "number": "21F",
+              "row": 21,
+              "column": "F",
+              "type": "WINDOW",
+              "status": "OCCUPIED",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_21F"
+            },
+            {
+              "number": "22A",
+              "row": 22,
+              "column": "A",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_22A"
+            },
+            {
+              "number": "22B",
+              "row": 22,
+              "column": "B",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_22B"
+            },
+            {
+              "number": "22C",
+              "row": 22,
+              "column": "C",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_22C"
+            },
+            {
+              "number": "22D",
+              "row": 22,
+              "column": "D",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_22D"
+            },
+            {
+              "number": "22E",
+              "row": 22,
+              "column": "E",
+              "type": "MIDDLE",
+              "status": "OCCUPIED",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_22E"
+            },
+            {
+              "number": "22F",
+              "row": 22,
+              "column": "F",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_22F"
+            },
+            {
+              "number": "23A",
+              "row": 23,
+              "column": "A",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_23A"
+            },
+            {
+              "number": "23B",
+              "row": 23,
+              "column": "B",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_23B"
+            },
+            {
+              "number": "23C",
+              "row": 23,
+              "column": "C",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_23C"
+            },
+            {
+              "number": "23D",
+              "row": 23,
+              "column": "D",
+              "type": "AISLE",
+              "status": "OCCUPIED",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_23D"
+            },
+            {
+              "number": "23E",
+              "row": 23,
+              "column": "E",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_23E"
+            },
+            {
+              "number": "23F",
+              "row": 23,
+              "column": "F",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_23F"
+            },
+            {
+              "number": "24A",
+              "row": 24,
+              "column": "A",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_24A"
+            },
+            {
+              "number": "24B",
+              "row": 24,
+              "column": "B",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_24B"
+            },
+            {
+              "number": "24C",
+              "row": 24,
+              "column": "C",
+              "type": "AISLE",
+              "status": "OCCUPIED",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_24C"
+            },
+            {
+              "number": "24D",
+              "row": 24,
+              "column": "D",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_24D"
+            },
+            {
+              "number": "24E",
+              "row": 24,
+              "column": "E",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_24E"
+            },
+            {
+              "number": "24F",
+              "row": 24,
+              "column": "F",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_24F"
+            },
+            {
+              "number": "25A",
+              "row": 25,
+              "column": "A",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_25A"
+            },
+            {
+              "number": "25B",
+              "row": 25,
+              "column": "B",
+              "type": "MIDDLE",
+              "status": "OCCUPIED",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_25B"
+            },
+            {
+              "number": "25C",
+              "row": 25,
+              "column": "C",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_25C"
+            },
+            {
+              "number": "25D",
+              "row": 25,
+              "column": "D",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_25D"
+            },
+            {
+              "number": "25E",
+              "row": 25,
+              "column": "E",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_25E"
+            },
+            {
+              "number": "25F",
+              "row": 25,
+              "column": "F",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_25F"
+            },
+            {
+              "number": "26A",
+              "row": 26,
+              "column": "A",
+              "type": "WINDOW",
+              "status": "OCCUPIED",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_26A"
+            },
+            {
+              "number": "26B",
+              "row": 26,
+              "column": "B",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_26B"
+            },
+            {
+              "number": "26C",
+              "row": 26,
+              "column": "C",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_26C"
+            },
+            {
+              "number": "26D",
+              "row": 26,
+              "column": "D",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_26D"
+            },
+            {
+              "number": "26E",
+              "row": 26,
+              "column": "E",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_26E"
+            },
+            {
+              "number": "26F",
+              "row": 26,
+              "column": "F",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_26F"
+            },
+            {
+              "number": "27A",
+              "row": 27,
+              "column": "A",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_27A"
+            },
+            {
+              "number": "27B",
+              "row": 27,
+              "column": "B",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_27B"
+            },
+            {
+              "number": "27C",
+              "row": 27,
+              "column": "C",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_27C"
+            },
+            {
+              "number": "27D",
+              "row": 27,
+              "column": "D",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_27D"
+            },
+            {
+              "number": "27E",
+              "row": 27,
+              "column": "E",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_27E"
+            },
+            {
+              "number": "27F",
+              "row": 27,
+              "column": "F",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_27F"
+            },
+            {
+              "number": "28A",
+              "row": 28,
+              "column": "A",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_28A"
+            },
+            {
+              "number": "28B",
+              "row": 28,
+              "column": "B",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_28B"
+            },
+            {
+              "number": "28C",
+              "row": 28,
+              "column": "C",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_28C"
+            },
+            {
+              "number": "28D",
+              "row": 28,
+              "column": "D",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_28D"
+            },
+            {
+              "number": "28E",
+              "row": 28,
+              "column": "E",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_28E"
+            },
+            {
+              "number": "28F",
+              "row": 28,
+              "column": "F",
+              "type": "WINDOW",
+              "status": "OCCUPIED",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_28F"
+            },
+            {
+              "number": "29A",
+              "row": 29,
+              "column": "A",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_29A"
+            },
+            {
+              "number": "29B",
+              "row": 29,
+              "column": "B",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_29B"
+            },
+            {
+              "number": "29C",
+              "row": 29,
+              "column": "C",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_29C"
+            },
+            {
+              "number": "29D",
+              "row": 29,
+              "column": "D",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_29D"
+            },
+            {
+              "number": "29E",
+              "row": 29,
+              "column": "E",
+              "type": "MIDDLE",
+              "status": "OCCUPIED",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_29E"
+            },
+            {
+              "number": "29F",
+              "row": 29,
+              "column": "F",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_29F"
+            },
+            {
+              "number": "30A",
+              "row": 30,
+              "column": "A",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_30A"
+            },
+            {
+              "number": "30B",
+              "row": 30,
+              "column": "B",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_30B"
+            },
+            {
+              "number": "30C",
+              "row": 30,
+              "column": "C",
+              "type": "AISLE",
+              "status": "AVAILABLE",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_30C"
+            },
+            {
+              "number": "30D",
+              "row": 30,
+              "column": "D",
+              "type": "AISLE",
+              "status": "OCCUPIED",
+              "price": 35000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_30D"
+            },
+            {
+              "number": "30E",
+              "row": 30,
+              "column": "E",
+              "type": "MIDDLE",
+              "status": "AVAILABLE",
+              "price": 0,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_30E"
+            },
+            {
+              "number": "30F",
+              "row": 30,
+              "column": "F",
+              "type": "WINDOW",
+              "status": "AVAILABLE",
+              "price": 45000,
+              "currency": "INR",
+              "exitRow": false,
+              "seatOfferId": "seat_seg1_30F"
+            }
+          ]
+        },
+        "error": null
+      },
+      "errorCodes": [
+        "SEAT_MAP_UNAVAILABLE",
+        "OFFER_EXPIRED"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/bookings/session",
+      "description": "Create checkout session",
+      "queryExample": {},
+      "requestExample": {
+        "offerId": "offer_001"
+      },
+      "successStatus": 201,
+      "responseExample": {
+        "data": {
+          "sessionId": "sess1",
+          "offerId": "offer_001",
+          "status": "DRAFT",
+          "expiresAt": "2026-12-25T05:00:00Z"
+        },
+        "error": null
+      },
+      "errorCodes": [
+        "VALIDATION_ERROR",
+        "UNAUTHORIZED",
+        "INTERNAL_ERROR"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/bookings/session/:sessionId",
+      "description": "Restore checkout session",
+      "queryExample": {},
+      "requestExample": null,
+      "successStatus": 200,
+      "responseExample": {
+        "data": {
+          "sessionId": "sess1",
+          "offerId": "offer_001",
+          "status": "DRAFT",
+          "expiresAt": "2026-12-25T05:00:00Z"
+        },
+        "error": null
+      },
+      "errorCodes": [
+        "VALIDATION_ERROR",
+        "UNAUTHORIZED",
+        "INTERNAL_ERROR"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/bookings/passengers",
+      "description": "Replace passenger details",
+      "queryExample": {},
+      "requestExample": {
+        "sessionId": "sess1",
+        "passengers": [
+          {
+            "passengerId": "pax1",
+            "type": "ADULT",
+            "firstName": "Demo",
+            "lastName": "Traveller",
+            "dateOfBirth": "1995-01-01"
+          }
+        ],
+        "contact": {
+          "email": "demo@example.com",
+          "phone": "+910000000000"
+        }
+      },
+      "successStatus": 200,
+      "responseExample": {
+        "data": {
+          "sessionId": "sess1",
+          "passengers": [
+            {
+              "passengerId": "pax1",
+              "type": "ADULT",
+              "firstName": "Demo",
+              "lastName": "Traveller",
+              "dateOfBirth": "1995-01-01"
+            }
+          ]
+        },
+        "error": null
+      },
+      "errorCodes": [
+        "VALIDATION_ERROR",
+        "UNAUTHORIZED",
+        "INTERNAL_ERROR"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/bookings/seat-selection",
+      "description": "Select or replace seat; null seatNumber clears selection",
+      "queryExample": {},
+      "requestExample": {
+        "sessionId": "sess1",
+        "passengerId": "pax1",
+        "segmentId": "seg1",
+        "seatNumber": "1A",
+        "seatOfferId": "seat_seg1_1A"
+      },
+      "successStatus": 200,
+      "responseExample": {
+        "data": {
+          "status": "SELECTED",
+          "seatNumber": "1A",
+          "price": 45000,
+          "currency": "INR",
+          "holdExpiresAt": null
+        },
+        "error": null
+      },
+      "errorCodes": [
+        "SEAT_UNAVAILABLE",
+        "SEAT_INELIGIBLE",
+        "SESSION_EXPIRED"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/flights/offers/:offerId/ancillaries",
+      "description": "List available add-ons",
+      "queryExample": {},
+      "requestExample": null,
+      "successStatus": 200,
+      "responseExample": {
+        "data": [
+          {
+            "id": "meal1",
+            "type": "MEAL",
+            "name": "Vegetarian meal",
+            "price": 35000,
+            "currency": "INR"
+          },
+          {
+            "id": "bag1",
+            "type": "BAGGAGE",
+            "name": "Extra 5 kg",
+            "price": 75000,
+            "currency": "INR"
+          }
+        ],
+        "error": null
+      },
+      "errorCodes": [
+        "VALIDATION_ERROR",
+        "UNAUTHORIZED",
+        "INTERNAL_ERROR"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/bookings/ancillaries",
+      "description": "Replace add-on selections",
+      "queryExample": {},
+      "requestExample": {
+        "sessionId": "sess1",
+        "items": [
+          {
+            "id": "meal1",
+            "passengerId": "pax1",
+            "segmentId": "seg1",
+            "quantity": 1
+          }
+        ]
+      },
+      "successStatus": 200,
+      "responseExample": {
+        "data": {
+          "sessionId": "sess1",
+          "items": [
+            {
+              "id": "meal1",
+              "price": 35000,
+              "quantity": 1
+            }
+          ]
+        },
+        "error": null
+      },
+      "errorCodes": [
+        "VALIDATION_ERROR",
+        "UNAUTHORIZED",
+        "INTERNAL_ERROR"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/bookings/review",
+      "description": "Calculate authoritative total and issue quote",
+      "queryExample": {},
+      "requestExample": {
+        "sessionId": "sess1"
+      },
+      "successStatus": 200,
+      "responseExample": {
+        "data": {
+          "quoteId": "quote1",
+          "price": {
+            "fare": 449900,
+            "seats": 45000,
+            "ancillaries": 0,
+            "fee": 29900,
+            "total": 524800,
+            "currency": "INR"
+          },
+          "expiresAt": "2026-12-25T05:00:00Z"
+        },
+        "error": null
+      },
+      "errorCodes": [
+        "VALIDATION_ERROR",
+        "UNAUTHORIZED",
+        "INTERNAL_ERROR"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/payments/create-order",
+      "description": "Create payment from server quote",
+      "queryExample": {},
+      "requestExample": {
+        "sessionId": "sess1",
+        "quoteId": "quote1"
+      },
+      "successStatus": 201,
+      "responseExample": {
+        "data": {
+          "paymentId": "pay1",
+          "gateway": "MOCK",
+          "gatewayOrderId": "mock_order1",
+          "amount": 524800,
+          "currency": "INR",
+          "status": "PENDING"
+        },
+        "error": null
+      },
+      "errorCodes": [
+        "VALIDATION_ERROR",
+        "UNAUTHORIZED",
+        "INTERNAL_ERROR"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/payments/mock-complete",
+      "description": "Development only; simulate verified payment",
+      "queryExample": {},
+      "requestExample": {
+        "paymentId": "pay1",
+        "outcome": "SUCCESS"
+      },
+      "successStatus": 200,
+      "responseExample": {
+        "data": {
+          "paymentId": "pay1",
+          "status": "PAID"
+        },
+        "error": null
+      },
+      "errorCodes": [
+        "VALIDATION_ERROR",
+        "UNAUTHORIZED",
+        "INTERNAL_ERROR"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/payments/webhook",
+      "description": "Server only; verify provider signature over raw body",
+      "queryExample": {},
+      "requestExample": {
+        "event": "payment.captured",
+        "payload": {
+          "id": "gateway_payment_example"
+        }
+      },
+      "successStatus": 200,
+      "responseExample": {
+        "data": {
+          "received": true
+        },
+        "error": null
+      },
+      "errorCodes": [
+        "VALIDATION_ERROR",
+        "UNAUTHORIZED",
+        "INTERNAL_ERROR"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/payments/:paymentId",
+      "description": "Poll verified payment status",
+      "queryExample": {},
+      "requestExample": null,
+      "successStatus": 200,
+      "responseExample": {
+        "data": {
+          "paymentId": "pay1",
+          "status": "PAID"
+        },
+        "error": null
+      },
+      "errorCodes": [
+        "VALIDATION_ERROR",
+        "UNAUTHORIZED",
+        "INTERNAL_ERROR"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/bookings/confirm",
+      "description": "Confirm paid booking idempotently",
+      "queryExample": {},
+      "requestExample": {
+        "sessionId": "sess1",
+        "paymentId": "pay1"
+      },
+      "successStatus": 200,
+      "responseExample": {
+        "data": {
+          "bookingId": "book1",
+          "sessionId": "sess1",
+          "status": "CONFIRMED",
+          "ticketStatus": "ISSUED",
+          "pnr": "DEMO01",
+          "isMock": true,
+          "price": {
+            "fare": 449900,
+            "seats": 45000,
+            "ancillaries": 0,
+            "fee": 29900,
+            "total": 524800,
+            "currency": "INR"
+          },
+          "passengers": [
+            {
+              "passengerId": "pax1",
+              "type": "ADULT",
+              "firstName": "Demo",
+              "lastName": "Traveller",
+              "dateOfBirth": "1995-01-01"
+            }
+          ],
+          "seats": [
+            {
+              "passengerId": "pax1",
+              "segmentId": "seg1",
+              "seatNumber": "1A",
+              "status": "CONFIRMED"
+            }
+          ]
+        },
+        "error": null
+      },
+      "errorCodes": [
+        "PAYMENT_NOT_VERIFIED",
+        "SEAT_UNAVAILABLE",
+        "SUPPLIER_PENDING",
+        "OFFER_EXPIRED"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/bookings",
+      "description": "List current user bookings",
+      "queryExample": {},
+      "requestExample": null,
+      "successStatus": 200,
+      "responseExample": {
+        "data": {
+          "items": [
+            {
+              "bookingId": "book1",
+              "sessionId": "sess1",
+              "status": "CONFIRMED",
+              "ticketStatus": "ISSUED",
+              "pnr": "DEMO01",
+              "isMock": true,
+              "price": {
+                "fare": 449900,
+                "seats": 45000,
+                "ancillaries": 0,
+                "fee": 29900,
+                "total": 524800,
+                "currency": "INR"
+              },
+              "passengers": [
+                {
+                  "passengerId": "pax1",
+                  "type": "ADULT",
+                  "firstName": "Demo",
+                  "lastName": "Traveller",
+                  "dateOfBirth": "1995-01-01"
+                }
+              ],
+              "seats": [
+                {
+                  "passengerId": "pax1",
+                  "segmentId": "seg1",
+                  "seatNumber": "1A",
+                  "status": "CONFIRMED"
+                }
+              ]
+            }
+          ],
+          "nextCursor": null
+        },
+        "error": null
+      },
+      "errorCodes": [
+        "VALIDATION_ERROR",
+        "UNAUTHORIZED",
+        "INTERNAL_ERROR"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/bookings/:bookingId",
+      "description": "Retrieve owned booking",
+      "queryExample": {},
+      "requestExample": null,
+      "successStatus": 200,
+      "responseExample": {
+        "data": {
+          "bookingId": "book1",
+          "sessionId": "sess1",
+          "status": "CONFIRMED",
+          "ticketStatus": "ISSUED",
+          "pnr": "DEMO01",
+          "isMock": true,
+          "price": {
+            "fare": 449900,
+            "seats": 45000,
+            "ancillaries": 0,
+            "fee": 29900,
+            "total": 524800,
+            "currency": "INR"
+          },
+          "passengers": [
+            {
+              "passengerId": "pax1",
+              "type": "ADULT",
+              "firstName": "Demo",
+              "lastName": "Traveller",
+              "dateOfBirth": "1995-01-01"
+            }
+          ],
+          "seats": [
+            {
+              "passengerId": "pax1",
+              "segmentId": "seg1",
+              "seatNumber": "1A",
+              "status": "CONFIRMED"
+            }
+          ]
+        },
+        "error": null
+      },
+      "errorCodes": [
+        "VALIDATION_ERROR",
+        "UNAUTHORIZED",
+        "INTERNAL_ERROR"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/bookings/:bookingId/ticket",
+      "description": "Return ticket data for rendering; demo not valid for travel",
+      "queryExample": {},
+      "requestExample": null,
+      "successStatus": 200,
+      "responseExample": {
+        "data": {
+          "bookingId": "book1",
+          "pnr": "DEMO01",
+          "ticketNumber": "DEMO-TICKET-001",
+          "status": "ISSUED",
+          "isMock": true,
+          "passengers": [
+            {
+              "passengerId": "pax1",
+              "type": "ADULT",
+              "firstName": "Demo",
+              "lastName": "Traveller",
+              "dateOfBirth": "1995-01-01"
+            }
+          ]
+        },
+        "error": null
+      },
+      "errorCodes": [
+        "VALIDATION_ERROR",
+        "UNAUTHORIZED",
+        "INTERNAL_ERROR"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/bookings/:bookingId/cancel",
+      "description": "Request cancellation after showing applicable policy",
+      "queryExample": {},
+      "requestExample": {
+        "reason": "CHANGE_OF_PLANS"
+      },
+      "successStatus": 202,
+      "responseExample": {
+        "data": {
+          "bookingId": "book1",
+          "status": "CANCEL_PENDING"
+        },
+        "error": null
+      },
+      "errorCodes": [
+        "VALIDATION_ERROR",
+        "UNAUTHORIZED",
+        "INTERNAL_ERROR"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/bookings/:bookingId/refund",
+      "description": "Request eligible refund; server determines amount",
+      "queryExample": {},
+      "requestExample": {
+        "reason": "CANCELLATION"
+      },
+      "successStatus": 202,
+      "responseExample": {
+        "data": {
+          "refundId": "refund1",
+          "status": "PENDING",
+          "amount": 400000,
+          "currency": "INR"
+        },
+        "error": null
+      },
+      "errorCodes": [
+        "VALIDATION_ERROR",
+        "UNAUTHORIZED",
+        "INTERNAL_ERROR"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/refunds/:refundId",
+      "description": "Track refund",
+      "queryExample": {},
+      "requestExample": null,
+      "successStatus": 200,
+      "responseExample": {
+        "data": {
+          "refundId": "refund1",
+          "status": "PENDING",
+          "amount": 400000,
+          "currency": "INR"
+        },
+        "error": null
+      },
+      "errorCodes": [
+        "VALIDATION_ERROR",
+        "UNAUTHORIZED",
+        "INTERNAL_ERROR"
+      ]
+    }
+  ],
+  "errors": {
+    "VALIDATION_ERROR": {
+      "httpStatus": 400,
+      "body": {
+        "data": null,
+        "error": {
+          "code": "VALIDATION_ERROR",
+          "message": "Invalid request",
+          "details": {}
+        }
+      }
+    },
+    "UNAUTHORIZED": {
+      "httpStatus": 401,
+      "body": {
+        "data": null,
+        "error": {
+          "code": "UNAUTHORIZED",
+          "message": "Authentication required",
+          "details": {}
+        }
+      }
+    },
+    "FORBIDDEN": {
+      "httpStatus": 403,
+      "body": {
+        "data": null,
+        "error": {
+          "code": "FORBIDDEN",
+          "message": "Access denied",
+          "details": {}
+        }
+      }
+    },
+    "NOT_FOUND": {
+      "httpStatus": 404,
+      "body": {
+        "data": null,
+        "error": {
+          "code": "NOT_FOUND",
+          "message": "Resource not found",
+          "details": {}
+        }
+      }
+    },
+    "OFFER_EXPIRED": {
+      "httpStatus": 409,
+      "body": {
+        "data": null,
+        "error": {
+          "code": "OFFER_EXPIRED",
+          "message": "Search again",
+          "details": {}
+        }
+      }
+    },
+    "PRICE_CHANGED": {
+      "httpStatus": 409,
+      "body": {
+        "data": null,
+        "error": {
+          "code": "PRICE_CHANGED",
+          "message": "Review updated fare",
+          "details": {}
+        }
+      }
+    },
+    "SOLD_OUT": {
+      "httpStatus": 409,
+      "body": {
+        "data": null,
+        "error": {
+          "code": "SOLD_OUT",
+          "message": "Flight sold out",
+          "details": {}
+        }
+      }
+    },
+    "SEAT_UNAVAILABLE": {
+      "httpStatus": 409,
+      "body": {
+        "data": null,
+        "error": {
+          "code": "SEAT_UNAVAILABLE",
+          "message": "Choose another seat",
+          "details": {}
+        }
+      }
+    },
+    "SEAT_INELIGIBLE": {
+      "httpStatus": 422,
+      "body": {
+        "data": null,
+        "error": {
+          "code": "SEAT_INELIGIBLE",
+          "message": "Passenger not eligible",
+          "details": {}
+        }
+      }
+    },
+    "SEAT_MAP_UNAVAILABLE": {
+      "httpStatus": 422,
+      "body": {
+        "data": null,
+        "error": {
+          "code": "SEAT_MAP_UNAVAILABLE",
+          "message": "Seat selection not supported",
+          "details": {}
+        }
+      }
+    },
+    "SESSION_EXPIRED": {
+      "httpStatus": 409,
+      "body": {
+        "data": null,
+        "error": {
+          "code": "SESSION_EXPIRED",
+          "message": "Restart checkout",
+          "details": {}
+        }
+      }
+    },
+    "PAYMENT_NOT_VERIFIED": {
+      "httpStatus": 409,
+      "body": {
+        "data": null,
+        "error": {
+          "code": "PAYMENT_NOT_VERIFIED",
+          "message": "Payment not verified",
+          "details": {}
+        }
+      }
+    },
+    "SUPPLIER_PENDING": {
+      "httpStatus": 409,
+      "body": {
+        "data": null,
+        "error": {
+          "code": "SUPPLIER_PENDING",
+          "message": "Check booking status before retrying",
+          "details": {}
+        }
+      }
+    },
+    "INTERNAL_ERROR": {
+      "httpStatus": 500,
+      "body": {
+        "data": null,
+        "error": {
+          "code": "INTERNAL_ERROR",
+          "message": "Unexpected error",
+          "details": {}
+        }
+      }
+    }
+  }
+}

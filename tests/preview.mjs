@@ -1,43 +1,33 @@
-import { createServer } from 'node:http';
-import { readFile, stat } from 'node:fs/promises';
-import { extname, resolve, sep } from 'node:path';
+import { spawn } from 'node:child_process';
+import { createServer } from 'node:net';
 
-const root = resolve('out');
-const types = {
-  '.html': 'text/html',
-  '.js': 'application/javascript',
-  '.css': 'text/css',
-  '.webp': 'image/webp',
-  '.jpg': 'image/jpeg',
-  '.png': 'image/png',
-  '.woff2': 'font/woff2',
-  '.json': 'application/json',
-  '.geojson': 'application/json',
-};
-export async function startPreview() {
-  const server = createServer(async (request, response) => {
-    try {
-      const path = new URL(request.url, 'http://localhost').pathname;
-      if (!path.startsWith('/trippers/')) throw new Error('Invalid base path');
-      let file = resolve(
-        root,
-        decodeURIComponent(path.slice('/trippers/'.length)),
-      );
-      if (file !== root && !file.startsWith(root + sep))
-        throw new Error('Invalid path');
-      if ((await stat(file)).isDirectory()) file = resolve(file, 'index.html');
-      const content = await readFile(file);
-      response
-        .writeHead(200, {
-          'Content-Type': types[extname(file)] ?? 'application/octet-stream',
-        })
-        .end(content);
-    } catch {
-      response.writeHead(404).end();
-    }
+export async function startPreview(extraEnv = {}) {
+  const reservation = createServer();
+  await new Promise((resolve, reject) => {
+    reservation.once('error', reject);
+    reservation.listen(0, '127.0.0.1', resolve);
   });
-  await new Promise((ready, reject) =>
-    server.once('error', reject).listen(0, '127.0.0.1', ready),
-  );
-  return { server, url: `http://127.0.0.1:${server.address().port}/trippers/` };
+  const { port } = reservation.address();
+  await new Promise((resolve) => reservation.close(resolve));
+
+  const server = spawn('node', ['node_modules/next/dist/bin/next', 'start', '--hostname', '127.0.0.1', '--port', String(port)], {
+    env: { ...process.env, NEXT_PUBLIC_BASE_PATH: '', ...extraEnv },
+    stdio: 'ignore',
+  });
+  const url = `http://127.0.0.1:${port}/trippers/`;
+  const deadline = Date.now() + 20_000;
+  while (Date.now() < deadline) {
+    if (server.exitCode !== null) throw new Error('Next.js preview server exited before it was ready.');
+    try {
+      const response = await fetch(url);
+      if (response.ok) return {
+        server: { close: () => server.kill() },
+        url,
+      };
+    } catch {
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
+  }
+  server.kill();
+  throw new Error('Next.js preview server did not become ready.');
 }

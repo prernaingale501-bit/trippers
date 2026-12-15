@@ -16,7 +16,6 @@ import {
   Menu,
   Plane,
   Search,
-  UserRound,
   X,
 } from 'lucide-react';
 import { BookingPanel, initialBooking } from './components/BookingPanel';
@@ -28,7 +27,6 @@ import SceneVideo from './components/SceneVideo';
 import { HomeSections, type Detail } from './components/HomeSections';
 import {
   airports,
-  categories,
   cities,
   countries,
   destinations,
@@ -47,14 +45,18 @@ import {
 
 import { sampleRooms } from '../lib/stays';
 import { searchTravel, type SearchResult } from '../lib/search';
+import { api, formatPaise, formatTripTime, searchWaylineTrips, type Mode, type Session, type Trip } from '../lib/wayline';
+import WaylineAccount from './components/WaylineAccount';
 
 const Panorama = dynamic(() => import('./components/Panorama'), { ssr: false });
 const Earth = dynamic(() => import('./components/Earth'), { ssr: false });
 const currencies = { INR: 1, USD: 0.012, EUR: 0.011, GBP: 0.0095 };
 type Currency = keyof typeof currencies;
-type Dialog =
-  'cities' | 'preferences' | 'account' | 'trips' | 'results' | 'detail';
+type Dialog = 'cities' | 'preferences' | 'account' | 'trips' | 'results' | 'detail';
 type Saved = { name: string; detail: string };
+type LiveLeg = { origin: string; destination: string; date: string; trips: Trip[] };
+const liveModes: Partial<Record<Service, Mode>> = { Flights: 'flight', Trains: 'train', Buses: 'bus' };
+const inventoryCity = (value: string) => (findRouteCity(value)?.name ?? value.trim()).toLowerCase();
 const getStored = <T,>(key: string, fallback: T): T => {
   try {
     return JSON.parse(localStorage.getItem(key) || 'null') ?? fallback;
@@ -72,33 +74,27 @@ function findRouteCity(value: string) {
   );
 }
 
-function routePhoto(city: (typeof cities)[number], night = false) {
-  if (city.code === 'BOM' && night) return 'mumbai-night';
+function routePhoto(city: (typeof cities)[number]) {
+  if (city.code === 'BOM') return 'mumbai-night';
   return city.code === 'DEL' ? 'delhi-hero' : city.image;
 }
 
 function useLoadedRouteImage(
   requestedCity: ReturnType<typeof findRouteCity>,
   initialCity: (typeof cities)[number],
-  night = false,
-  responsiveMumbai = false,
 ) {
   const [loaded, setLoaded] = useState({
     city: initialCity,
     image: routePhoto(initialCity),
   });
-  const image = requestedCity && routePhoto(requestedCity, night);
+  const image = requestedCity && routePhoto(requestedCity);
 
   useEffect(() => {
     if (!requestedCity || !image || image === loaded.image) return;
 
     const next = new Image();
-    const useMobileImage =
-      responsiveMumbai &&
-      image === 'mumbai-waterfront' &&
-      window.matchMedia('(max-width: 700px)').matches;
     let current = true;
-    next.src = media(useMobileImage ? 'mumbai-mobile' : image);
+    next.src = media(image);
     void next.decode().then(
       () => {
         if (current) setLoaded({ city: requestedCity, image });
@@ -110,7 +106,7 @@ function useLoadedRouteImage(
     return () => {
       current = false;
     };
-  }, [requestedCity, image, loaded.image, responsiveMumbai]);
+  }, [requestedCity, image, loaded.image]);
 
   return loaded;
 }
@@ -137,13 +133,14 @@ export default function Home() {
   >('demo');
   const [searching, setSearching] = useState(false);
   const [results, setResults] = useState<SearchResult[]>([]);
+  const [liveResults, setLiveResults] = useState<{ legs: LiveLeg[]; seats: number } | null>(null);
+  const [account, setAccount] = useState<Session | null>(null);
   const [error, setError] = useState('');
   const [scrolled, setScrolled] = useState(false);
   const [mobile, setMobile] = useState(false);
   const [currency, setCurrency] = useState<Currency>('INR');
   const [theme, setTheme] = useState('system');
   const [language, setLanguage] = useState('EN');
-  const [account, setAccount] = useState('');
   const [saved, setSaved] = useState<Saved[]>([]);
   const [mediaKey, setMediaKey] = useState('mumbai-waterfront');
   const [previousMedia, setPreviousMedia] = useState<string | null>(null);
@@ -161,17 +158,13 @@ export default function Home() {
   const fromCity = findRouteCity(forms.Flights.from);
   const toCity = findRouteCity(forms.Flights.to);
   const guideCity = toCity?.name || forms.Flights.to.trim() || city.name;
-  const night = environment.lighting === 'night';
   const fromSkyline = useLoadedRouteImage(
     active === 'Home' ? fromCity : undefined,
     cities[0],
-    night,
-    true,
   );
   const toSkyline = useLoadedRouteImage(
     active === 'Home' ? toCity : undefined,
     cities[1],
-    night,
   );
   const weatherCode = environment.weather?.code;
   const weatherShade =
@@ -208,7 +201,6 @@ export default function Home() {
       return next;
     });
     setSaved(getStored('tripverse-saved', []));
-    setAccount(getStored('tripverse-account', ''));
     setCurrency(getStored('tripverse-currency', 'INR'));
     setLanguage(getStored('tripverse-language', 'EN'));
     setTheme(getStored('tripverse-theme', 'system'));
@@ -352,9 +344,33 @@ export default function Home() {
     const nextRequest = { service, fields: { ...fields } };
     setSearching(true);
     try {
-      const response = await searchTravel(nextRequest);
-      setResults(response.results);
-      setResultSource(response.source);
+      const mode = liveModes[service];
+      if (mode) {
+        const seats = Number(fields.travellers || 1);
+        if (!Number.isInteger(seats) || seats < 1 || seats > 6) {
+          setError('Choose between 1 and 6 travellers.');
+          return;
+        }
+        const legs = [{ origin: inventoryCity(fields.from), destination: inventoryCity(fields.to), date: fields.departure }];
+        if (service === 'Flights' && fields.type === 'Round trip') {
+          legs.push({ origin: legs[0].destination, destination: legs[0].origin, date: fields.return });
+        } else if (service === 'Flights' && fields.type === 'Multi-city') {
+          legs.push({ origin: inventoryCity(fields.from2), destination: inventoryCity(fields.to2), date: fields.departure2 });
+        }
+        const results = await Promise.all(legs.map(async (leg) => {
+          const { trips } = await searchWaylineTrips({ mode, origin: leg.origin, destination: leg.destination }, leg.date, seats);
+          return { ...leg, trips };
+        }));
+        setLiveResults({ legs: results, seats });
+      } else {
+        const response = await searchTravel(nextRequest);
+        setLiveResults(null);
+        setResults(response.results);
+        setResultSource(response.source);
+      }
+    } catch (problem) {
+      setError(problem instanceof Error ? problem.message : 'The search could not be completed.');
+      return;
     } finally {
       setSearching(false);
     }
@@ -397,11 +413,11 @@ export default function Home() {
             aria-label="Main navigation"
             className={`top-nav ${mobile ? 'is-open' : ''}`}
           >
-            {categories.map((category) => (
+            {services.map((category) => (
               <button
                 key={category}
                 type="button"
-                aria-current={active === category ? 'page' : undefined}
+                aria-current={(active === 'Home' ? 'Flights' : active) === category ? 'page' : undefined}
                 onClick={() => {
                   select(category);
                   window.scrollTo({ top: 0 });
@@ -437,12 +453,16 @@ export default function Home() {
               <Bookmark size={16} />
               <span>My Trips</span>
             </button>
-            <button
-              className="login"
-              aria-label={account ? 'Account' : 'Log in'}
-              onClick={() => setDialog('account')}
-            >
-              <UserRound size={16} />
+            <button className="login" aria-label={account ? 'Account' : 'Log in'} onClick={() => {
+              if (account) {
+                setDialog('account');
+                return;
+              }
+              api<{ id: number; name: string; email: string }>('/me').then((user) => {
+                setAccount({ user, expires_at: '' });
+                setDialog('account');
+              }).catch(() => setDialog('account'));
+            }}>
               <span>{account ? 'Account' : 'Log in'}</span>
             </button>
             <button
@@ -473,20 +493,12 @@ export default function Home() {
             {active === 'Home' ? (
               <div className="route-skyline">
                 <div className="route-skyline-panel">
-                  <picture>
-                    {fromSkyline.image === 'mumbai-waterfront' && (
-                      <source
-                        media="(max-width: 700px)"
-                        srcSet={media('mumbai-mobile')}
-                      />
-                    )}
-                    <img
-                      className="hero-photo"
-                      src={media(fromSkyline.image)}
-                      alt={fromSkyline.image === 'mumbai-night' ? 'Marine Drive' : fromSkyline.city.landmark}
-                      fetchPriority="high"
-                    />
-                  </picture>
+                  <img
+                    className="hero-photo"
+                    src={media(fromSkyline.image)}
+                    alt={fromSkyline.image === 'mumbai-night' ? 'Marine Drive' : fromSkyline.city.landmark}
+                    fetchPriority="high"
+                  />
                 </div>
                 <div className="route-skyline-panel route-skyline-arrival">
                   <img
@@ -681,6 +693,8 @@ export default function Home() {
             ? 'Search results'
             : dialog === 'trips'
               ? 'My Trips'
+              : dialog === 'account'
+                ? 'Sign in to TripVerse'
               : dialog === 'detail'
                 ? detail?.title
                 : 'TripVerse settings and discovery'
@@ -804,53 +818,10 @@ export default function Home() {
               </>
             )}
             {dialog === 'account' && (
-              <>
-                <h2>
-                  {account ? 'Your demo profile' : 'Welcome to TripVerse'}
-                </h2>
-                {account ? (
-                  <>
-                    <p>{account}</p>
-                    <button
-                      className="secondary"
-                      onClick={() => {
-                        setAccount('');
-                        localStorage.removeItem('tripverse-account');
-                      }}
-                    >
-                      Clear profile
-                    </button>
-                  </>
-                ) : (
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      const email = String(
-                        new FormData(e.currentTarget).get('email'),
-                      );
-                      setAccount(email);
-                      localStorage.setItem(
-                        'tripverse-account',
-                        JSON.stringify(email),
-                      );
-                    }}
-                  >
-                    <p className="muted">
-                      Create a local demo profile on this device.
-                    </p>
-                    <label className="dialog-field">
-                      Email address
-                      <input
-                        required
-                        type="email"
-                        name="email"
-                        placeholder="you@example.com"
-                      />
-                    </label>
-                    <button className="primary">Save profile</button>
-                  </form>
-                )}
-              </>
+              <WaylineAccount session={account} onSessionChange={(next) => {
+                setAccount(next);
+                setDialog(next ? 'account' : null);
+              }} />
             )}
             {dialog === 'trips' && (
               <>
@@ -887,7 +858,34 @@ export default function Home() {
                 )}
               </>
             )}
-            {dialog === 'results' && request && (
+            {dialog === 'results' && request && liveResults && (
+              <>
+                <p className="eyebrow">WAYLINE DEMO INVENTORY</p>
+                <h2>{request.service} search</h2>
+                {liveResults.legs.map((leg, index) => (
+                  <section key={index}>
+                    <h3 className="live-trip-route">{leg.origin} → {leg.destination}</h3>
+                    <p className="muted">{leg.date} · {liveResults.seats} {liveResults.seats === 1 ? 'traveller' : 'travellers'}</p>
+                    {leg.trips.length === 0 && <p>No trips with enough seats for this route and date.</p>}
+                    {leg.trips.map((trip) => (
+                      <div className="result-row" key={trip.id}>
+                        <div>
+                          <strong>{formatTripTime(trip.departure_utc, trip.origin)} → {formatTripTime(trip.arrival_utc, trip.destination)}</strong>
+                          <p>{formatPaise(trip.fare_paise)} per traveller · {trip.available} seats available</p>
+                        </div>
+                        <Link className="button button-small" href={`/bookings/?trip=${trip.id}&seats=${liveResults.seats}`}>
+                          Select trip
+                        </Link>
+                      </div>
+                    ))}
+                  </section>
+                ))}
+                <button className="text-link" onClick={() => setDialog(null)}>
+                  <ArrowLeft size={16} /> Edit search
+                </button>
+              </>
+            )}
+            {dialog === 'results' && request && !liveResults && (
               <>
                 <p className="eyebrow">
                   {resultSource === 'provider'

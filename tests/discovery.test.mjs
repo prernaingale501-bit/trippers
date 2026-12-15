@@ -50,7 +50,10 @@ test('weather, scenes, seasonal discovery, rooms and itinerary are connected', a
     assert.equal(await page.locator('.scene-home video').count(), 0);
     await page.clock.setSystemTime(new Date('2027-02-12T10:00:00+05:30'));
     await page.clock.runFor(30_000);
-    await page.locator('.scene-home img.hero-photo[src$="mumbai-waterfront.webp"]').waitFor();
+    const skyline = page.locator('.route-skyline');
+    await skyline.getByRole('img', { name: 'Marine Drive' }).waitFor();
+    await skyline.getByRole('img', { name: 'India Gate' }).waitFor();
+    assert.equal(await skyline.getByRole('img').count(), 2);
     assert.equal(await page.locator('#budget, a[href="#budget"]').count(), 0);
     await page.locator('#seasons select').selectOption('0');
     await page
