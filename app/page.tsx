@@ -588,14 +588,12 @@ export default function Home() {
                     />
                   </picture>
                 )}
-                {(active === 'Flights' ||
-                  active === 'Trains' ||
+                {(active === 'Trains' ||
                   (active === 'Hotels' &&
                     forms.Hotels.destination === 'Maldives')) && (
                   <SceneVideo
                     key={active}
                     source={mediaFile(`${active.toLowerCase()}.mp4`)}
-                    reverse={active === 'Flights'}
                   />
                 )}
               </>
@@ -612,6 +610,7 @@ export default function Home() {
               <path d="M24 180 Q330 -110 654 160" />
               <circle cx="24" cy="180" r="5" />
               <circle cx="654" cy="160" r="5" />
+              <text className="flight-route-aircraft" x="340" y="45" textAnchor="middle" aria-hidden="true">✈</text>
               <text x="24" y="206" textAnchor="middle">
                 {forms.Flights.from.match(/\(([A-Z]{3})\)/)?.[1]}
               </text>

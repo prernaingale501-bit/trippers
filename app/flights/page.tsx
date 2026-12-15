@@ -1,14 +1,144 @@
-"use client";
+'use client';
+
 import Link from 'next/link';
-import {useEffect,useState} from 'react';
-import {api,searchWaylineTrips,formatPaise,formatTripTime,type Trip,type Session,type User} from '../../lib/wayline';
-import {searchComparison,type ComparisonResult} from '../../lib/providers/comparison';
-import WaylineAccount from '../components/WaylineAccount';
+import { useEffect, useState } from 'react';
+import { ArrowRight, Plane, Search } from 'lucide-react';
+import { api, searchWaylineTrips, formatPaise, formatTripTime, type Trip, type Session, type User } from '../../lib/wayline';
+import { searchComparison, type ComparisonResult } from '../../lib/providers/comparison';
 import FlightCheckout from '../bookings/FlightCheckout';
 import '../bookings/bookings.css';
-export default function FlightsPage(){
- const [q,Q]=useState<Record<string,string>|null>(null),[session,S]=useState<Session|null>(null),[trips,T]=useState<Trip[]>([]),[comparison,C]=useState<ComparisonResult|null>(null),[error,E]=useState(''),[providerError,PE]=useState(''),[loading,L]=useState(true),[busy,B]=useState(false),[demo,D]=useState(false),[account,A]=useState(false);
- useEffect(()=>{const p=Object.fromEntries(new URLSearchParams(window.location.search));Q(p);api<User>('/me').then(user=>S({user,expires_at:''})).catch(()=>{});if(!p.from||!p.to||!p.date){L(false);return}searchWaylineTrips({mode:'flight',origin:p.from,destination:p.to},p.date,Number(p.adults||1)).then(x=>T(x.trips)).catch(e=>E(e.message)).finally(()=>L(false));},[]);
- async function compare(){if(!q||busy)return;if(!session){A(true);return}B(true);PE('');C(null);try{C(await searchComparison('flight',{origin:q.origin,destination:q.destination,departure_date:q.date,adults:q.adults||'1'}))}catch(e){PE(e instanceof Error?e.message:'Comparison failed')}finally{B(false)}}
- return <main className="flight-page wrap"><header className="flight-hero"><Link href="/">← TripVerse home</Link><p className="eyebrow">FLIGHT SEARCH</p><h1>{q?.from||'Find flights'} {q?.to?'→ '+q.to:''}</h1><p>{q?.date} · {q?.adults||1} travellers · {q?.cabin||'Economy'}</p><Link href="/bookings/">My Trips</Link></header><div className="flight-row"><button className="secondary" onClick={()=>D(false)}>Backend results</button>{process.env.NODE_ENV!=='production'&&<button className="primary" onClick={()=>{D(true);if(!session)A(true)}}>Full checkout simulator</button>}<button className="secondary" onClick={()=>A(!account)}>{session?session.user.name:'Sign in / register'}</button></div>{account&&<WaylineAccount session={session} onSessionChange={s=>{S(s);A(false)}}/>}{demo?(session&&q?<FlightCheckout initial={q}/>:<p>Sign in to use the development simulator.</p>):<><section className="flight-result"><h2>Local demo reservations</h2><p>Backend inventory only. No real airline ticket. For multi-leg searches this list covers the first leg only.</p>{loading?<p role="status">Searching inventory…</p>:error?<p role="alert">{error}</p>:!trips.length?<p>No local trips available for this date.</p>:trips.map(t=><article className="flight-result flight-row" key={t.id}><div><strong>{t.origin} → {t.destination}</strong><p>{formatTripTime(t.departure_utc,t.origin)} — {formatTripTime(t.arrival_utc,t.destination)}</p><p>{t.available} seats available</p></div><strong>{formatPaise(t.fare_paise*Number(q?.adults||1))}</strong><Link className="button" href={'/bookings/?trip='+t.id+'&seats='+(q?.adults||1)}>Reserve demo trip</Link></article>)}</section><section className="flight-result"><h2>Compare external flight prices</h2><p>One-way economy search only. External offers cannot be reserved.</p><button className="primary" disabled={busy||!q?.origin} onClick={compare}>{busy?'Searching…':'Compare prices'}</button>{providerError&&<p role="alert">{providerError}</p>}{comparison&&<><p>Checked {comparison.searchedAt||'—'}</p>{!comparison.items.length&&<p>No matching offers.</p>}{comparison.items.map((x,i)=><article className="flight-result flight-row" key={i}><div><strong>{x.title}</strong>{x.details.map((d,j)=><p key={j}>{d}</p>)}</div><strong>{x.price?.currency} {x.price?.amount}</strong><span>Search only</span></article>)}</>}</section></>}</main>
+
+type FlightQuery = Record<string, string>;
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
+const appPath = (path: string) => `${basePath}${path}`;
+
+function resultsPath(query: FlightQuery, additions: Record<string, string> = {}) {
+  const next = new URLSearchParams(query);
+  Object.entries(additions).forEach(([key, value]) => next.set(key, value));
+  return appPath(`/flights/?${next.toString()}`);
+}
+
+function loginPath(returnTo: string) {
+  return appPath(`/login/?${new URLSearchParams({ returnTo })}`);
+}
+
+export default function FlightsPage() {
+  const [query, setQuery] = useState<FlightQuery | null>(null);
+  const [session, setSession] = useState<Session | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [trips, setTrips] = useState<Trip[]>([]);
+  const [comparison, setComparison] = useState<ComparisonResult | null>(null);
+  const [error, setError] = useState('');
+  const [providerError, setProviderError] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [demo, setDemo] = useState(false);
+
+  useEffect(() => {
+    const params = Object.fromEntries(new URLSearchParams(window.location.search));
+    setQuery(params);
+    if (params.demo === '1') setDemo(true);
+    api<User>('/me').then((user) => setSession({ user, expires_at: '' })).catch(() => {}).finally(() => setAuthReady(true));
+    if (!params.from || !params.to || !params.date) {
+      setLoading(false);
+      return;
+    }
+    searchWaylineTrips({ mode: 'flight', origin: params.from, destination: params.to }, params.date, Number(params.adults || 1))
+      .then((result) => setTrips(result.trips))
+      .catch((problem) => setError(problem instanceof Error ? problem.message : 'Flights could not load.'))
+      .finally(() => setLoading(false));
+  }, []);
+
+  async function compare() {
+    if (!query || busy) return;
+    if (!session) {
+      window.location.assign(loginPath(resultsPath(query)));
+      return;
+    }
+    setBusy(true);
+    setProviderError('');
+    setComparison(null);
+    try {
+      setComparison(await searchComparison('flight', {
+        origin: query.origin,
+        destination: query.destination,
+        departure_date: query.date,
+        adults: query.adults || '1',
+      }));
+    } catch (problem) {
+      setProviderError(problem instanceof Error ? problem.message : 'Price comparison failed.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function bookTrip(trip: Trip) {
+    if (!query) return;
+    if (session) {
+      if (process.env.NODE_ENV === 'production') {
+        const booking = appPath(`/bookings/?${new URLSearchParams({ trip: String(trip.id), seats: query.adults || '1' })}`);
+        window.location.assign(booking);
+        return;
+      }
+      setDemo(true);
+      return;
+    }
+    const returnTo = resultsPath(query, { bookTrip: String(trip.id) });
+    window.location.assign(loginPath(returnTo));
+  }
+
+  function startDemo() {
+    if (!query) return;
+    if (session) {
+      setDemo(true);
+      return;
+    }
+    window.location.assign(loginPath(resultsPath(query, { demo: '1' })));
+  }
+
+  function startUiPreview() {
+    if (!query) return;
+    setQuery({ ...query, preview: '1' });
+    setDemo(true);
+  }
+
+  return (
+    <main className="flight-page wrap">
+      <header className="flight-hero">
+        <Link href="/">← TripVerse home</Link>
+        <p className="eyebrow">FLIGHT SEARCH</p>
+        <h1>{query?.from || 'Find flights'} {query?.to ? `→ ${query.to}` : ''}</h1>
+        <p>{query?.date} · {query?.adults || 1} traveller{query?.adults === '1' ? '' : 's'} · {query?.cabin || 'Economy'}</p>
+        <Link href="/bookings/">My Trips</Link>
+      </header>
+      <div className="flight-row flight-result-actions">
+        <span><Plane size={17} /> Browse available flights</span>
+        <button className="secondary" onClick={startUiPreview}>Preview all booking steps</button>
+        {process.env.NODE_ENV !== 'production' && <button className="secondary" onClick={startDemo}>Full checkout simulator</button>}
+      </div>
+
+      {demo ? <>{query?.preview === '1' && query ? <FlightCheckout initial={query} /> : authReady && session && query ? <FlightCheckout initial={query} /> : <p role="status">Returning to checkout…</p>}</> : <>
+        <section className="flight-result">
+          <div className="flight-result-heading"><div><p className="eyebrow">AVAILABLE TRIPS</p><h2>Choose your flight</h2></div><span>{trips.length} option{trips.length === 1 ? '' : 's'}</span></div>
+          <p>Browse flights freely. Sign-in is only needed when you choose to continue with a booking.</p>
+          {loading ? <p role="status">Searching flights…</p> : error ? <p role="alert">{error}</p> : !trips.length ? <p>No demo flights are available for this route and date.</p> : trips.map((trip) => {
+            const selectedForBooking = query?.bookTrip === String(trip.id);
+            return <article className="flight-result flight-row flight-offer" key={trip.id}>
+              <div className="flight-offer-route"><span className="flight-offer-icon"><Plane size={18} /></span><div><strong>{trip.origin} <ArrowRight size={14} /> {trip.destination}</strong><p>{formatTripTime(trip.departure_utc, trip.origin)} — {formatTripTime(trip.arrival_utc, trip.destination)}</p><small>{trip.available} seats available · Demo reservation</small></div></div>
+              <strong className="flight-offer-price">{formatPaise(trip.fare_paise * Number(query?.adults || 1))}<small> total</small></strong>
+              <button className="primary" disabled={!authReady} onClick={() => bookTrip(trip)}>{!authReady ? 'Loading…' : selectedForBooking && session ? 'Continue booking' : 'Book flight'} <ArrowRight size={15} /></button>
+            </article>;
+          })}
+          {query?.bookTrip && !session && authReady && <p className="flight-return-note" role="status">Your flight search is ready. Choose “Book flight” to continue.</p>}
+        </section>
+
+        <section className="flight-result flight-comparison">
+          <div><p className="eyebrow">MORE FARE OPTIONS</p><h2>Compare external flight prices</h2><p>External offers are for comparison and cannot be reserved here.</p></div>
+          <button className="secondary" disabled={busy || !query?.origin} onClick={compare}>{busy ? 'Searching…' : session ? <><Search size={15} /> Compare prices</> : 'Continue to price comparison'}</button>
+          {providerError && <p role="alert">{providerError}</p>}
+          {comparison && <><p>Checked {comparison.searchedAt || 'just now'}</p>{!comparison.items.length && <p>No matching offers.</p>}{comparison.items.map((item, index) => <article className="flight-result flight-row" key={`${item.title}-${index}`}><div><strong>{item.title}</strong>{item.details.map((detail, detailIndex) => <p key={detailIndex}>{detail}</p>)}</div><strong>{item.price?.currency} {item.price?.amount}</strong><span>Search only</span></article>)}</>}
+        </section>
+      </>}
+    </main>
+  );
 }

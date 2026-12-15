@@ -12,6 +12,9 @@ const obj = (v: unknown): Obj => v && typeof v === 'object' && !Array.isArray(v)
 function destination(v: unknown): Destination {
   const d = obj(v);
   if (typeof d.name !== 'string' || typeof d.slug !== 'string' || !d.slug) throw new Error('Invalid destination response.');
+  if (typeof d.cover_image_url === 'string' && d.cover_image_url.startsWith('http://recolor-camping-crisping.ngrok-free.dev/')) {
+    d.cover_image_url = d.cover_image_url.replace(/^http:/, 'https:');
+  }
   return d as Destination;
 }
 export async function listDestinations(page = 1): Promise<Page> {
