@@ -15,7 +15,9 @@ Open <http://localhost:3000>. Copy `.env.example` to `.env.local` to customize t
 
 ## Build and deploy
 
-Run `npm run build` and `npm start` on a Node.js host. Production keeps the existing `/trippers` base path. GitHub Pages cannot run the server-side API proxy, so the former static Pages deployment was replaced with a validation workflow. Point `LARAVEL_API_ORIGIN` at the Laravel server from the Next.js host.
+GitHub Actions builds and publishes the static frontend to GitHub Pages on pushes to `main`. In Settings → Pages, use GitHub Actions as the publishing source. The Pages build excludes the server API routes, so Laravel-backed searches, accounts, and bookings require the Node.js deployment.
+
+For the full app, run `npm run build` and `npm start` on a Node.js host. Production keeps the `/trippers` base path. Set `LARAVEL_API_ORIGIN` to the Laravel server address reachable from the Next.js host.
 
 ## How the prototype works
 
