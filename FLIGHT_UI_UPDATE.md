@@ -1,0 +1,2 @@
+# Flight UI update
+Railway-inspired teal, cream and orange styling for the existing flight search and ten-stage checkout. Responsive layouts and generated aircraft hero. Existing mock booking and payment behavior retained. No real ticket or payment. Separate PNR lookup and refund tracking screens are not implemented by this update. Install with npm ci and run npm run dev. Build and browser testing not performed. Restore your local environment variables from .env.example; private .env excluded.
